@@ -1,0 +1,26 @@
+/* Hossam Pro service worker: works offline after the first visit */
+const V = 'hossam-pro-v1';
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
+const LIVE_API = /@fawazahmed0|open\.er-api\.com|exchangerate-api\.com/;      // exchange rates always go to the network
+const STATIC_CDN = /^(cdn\.tailwindcss\.com|fonts\.googleapis\.com|fonts\.gstatic\.com)$/;
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+});
+self.addEventListener('fetch', e => {
+  const r = e.request;
+  if (r.method !== 'GET' || LIVE_API.test(r.url)) return;
+  const u = new URL(r.url);
+  if (u.origin === location.origin) {                       // app files: instant from cache, refreshed in background
+    e.respondWith(caches.match(r, { ignoreSearch: true }).then(hit => {
+      const net = fetch(r).then(res => { if (res.ok) { const cp = res.clone(); caches.open(V).then(c => c.put(r, cp)); } return res; })
+                          .catch(() => hit || caches.match('index.html'));
+      return hit || net;
+    }));
+  } else if (STATIC_CDN.test(u.host)) {                     // Tailwind + fonts: cached after first load
+    e.respondWith(caches.match(r).then(hit => hit || fetch(r).then(res => { const cp = res.clone(); caches.open(V).then(c => c.put(r, cp)); return res; })));
+  }
+});
