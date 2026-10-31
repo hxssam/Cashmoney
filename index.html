@@ -65,6 +65,7 @@ select.ios-input{background-image:none}
 header>*{animation:rise .8s var(--spring) both}header>*:nth-child(2){animation-delay:.05s}header>*:nth-child(3){animation-delay:.1s}header>*:nth-child(4){animation-delay:.15s}
 #dayEditModal:not(.hidden),#cropModal:not(.hidden),#lockScreenOverlay:not(.hidden){animation:fadeIn .35s ease both}
 #dayEditModal:not(.hidden)>.ios-card,#cropModal:not(.hidden)>.ios-card{animation:sheetIn .6s var(--spring) both}
+#curPicker:not(.hidden)>div{animation:sheetIn .4s var(--spring) both}
 #securityModal:not(.hidden){animation:dropIn .5s var(--spring) both}
 @keyframes rowIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
 .fx-row-in{animation:rowIn .4s var(--spring) both}
@@ -81,7 +82,6 @@ html,body{touch-action:manipulation}
 button,[onclick],label,select,input{touch-action:manipulation}
 button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body{font-variant-numeric:tabular-nums}
-#pillRubNotes,#pillForeignNotes,#pillSalary{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pin-pop{animation:pinPop .35s var(--bounce)}
 .collapsible{display:grid;grid-template-rows:1fr;transition:grid-template-rows .5s var(--spring),opacity .35s}
 .collapsible>*{overflow:hidden;min-height:0}
@@ -288,9 +288,39 @@ body{font-variant-numeric:tabular-nums}
             <button onclick="lockAppNow()" class="ios-press w-full bg-white/10 text-white font-bold text-xs py-2 rounded-xl">🔒 Lock Screen Now</button>
         </div>
 
-        <!-- Prominent Working FX Sync Button -->
-        <div class="ios-card p-4 space-y-3">
-            <div class="flex items-center justify-between gap-2 bg-black/60 p-2.5 rounded-2xl border border-white/15">
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="px-4 space-y-4 mt-1">
+
+        <!-- ==================== TAB 1: CASH & CURRENCIES ==================== -->
+        <div id="tab-cash" class="space-y-4 tab-view-animate">
+            <section class="ios-card p-5 space-y-4">
+                <div class="text-center">
+                    <div class="text-[11px] uppercase tracking-[0.22em] text-white/50 font-bold">Projected total</div>
+                    <div id="heroProj" class="text-5xl font-extrabold tracking-tight mt-1 bg-gradient-to-r from-emerald-300 to-sky-300 bg-clip-text text-transparent">0 ₽</div>
+                    <div id="heroEq" class="text-xs text-white/45 mt-1.5 min-h-[16px]"></div>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-center">
+                    <div class="ios-pill p-2.5"><div class="text-[10px] text-white/55">🇷🇺 Rubles</div><div id="sumRub" class="text-sm font-extrabold mt-0.5 truncate">0 ₽</div></div>
+                    <div class="ios-pill p-2.5"><div class="text-[10px] text-white/55">🌍 Currencies</div><div id="sumFx" class="text-sm font-extrabold mt-0.5 truncate text-sky-300">0 ₽</div></div>
+                    <div class="ios-pill p-2.5"><div class="text-[10px] text-white/55">⏳ Upcoming</div><div id="sumUp" class="text-sm font-extrabold mt-0.5 truncate text-emerald-400">0 ₽</div></div>
+                </div>
+                <div class="flex items-center justify-between px-1">
+                    <span class="text-xs text-white/55">Total now (rubles + currencies)</span>
+                    <span id="sumNow" class="text-base font-extrabold text-white">0 ₽</span>
+                </div>
+                <button onclick="toggleSection('sumDetails','sumDetailsIcon')" class="ios-press w-full flex items-center justify-center gap-1.5 text-[11px] font-bold text-white/50 py-1">Details <span id="sumDetailsIcon">▼</span></button>
+                <div id="sumDetails" class="collapsible"><div class="space-y-1.5">
+                    <div class="flex justify-between text-[11px] text-white/60"><span>💵 Cash notes</span><span id="bdCash"></span></div>
+                    <div class="flex justify-between text-[11px] text-white/60"><span>🏦 Bank</span><span id="bdBank"></span></div>
+                    <div class="flex justify-between text-[11px] text-white/60"><span>✨ Extra</span><span id="bdPlus"></span></div>
+                    <div class="h-px bg-white/10 my-1"></div>
+                    <div id="bdFxList" class="space-y-1"></div>
+                </div></div>
+            </section>
+            <section class="ios-card p-3">
+                <div class="flex items-center justify-between gap-2 bg-black/60 p-2.5 rounded-2xl border border-white/15">
                 <div class="flex items-center gap-1.5 text-xs">
                     <span class="text-white/50">$1=</span>
                     <input id="rateUsdRub" type="text" inputmode="decimal" class="w-12 bg-white/10 rounded-lg py-1 text-emerald-400 font-extrabold text-center focus:outline-none" oninput="onBaseRateInput()">
@@ -304,67 +334,8 @@ body{font-variant-numeric:tabular-nums}
                     <span id="syncBtnText">Update FX</span>
                 </button>
             </div>
-
-            <div class="grid grid-cols-2 gap-2.5">
-                <div class="bg-gradient-to-br from-sky-950/80 via-slate-900/80 to-black/90 p-3.5 rounded-2xl border border-sky-400/40 shadow-xl">
-                    <div class="text-[10px] uppercase tracking-wider text-sky-400 font-extrabold">RUBLES (NO FX)</div>
-                    <div id="topTotalRubOnly" class="text-xl font-extrabold text-white mt-1 truncate">0 ₽</div>
-                    <div class="mt-2 pt-2 border-t border-white/10 space-y-1 text-[11px]">
-                        <div class="flex justify-between"><span class="text-white/55">USD:</span><span id="topTotalRubOnlyUsd" class="font-bold text-sky-400">$0</span></div>
-                        <div class="flex justify-between"><span class="text-white/55">EGP:</span><span id="topTotalRubOnlyEgp" class="font-bold text-amber-400">0 EGP</span></div>
-                    </div>
-                </div>
-                <div class="bg-gradient-to-br from-amber-950/80 via-slate-900/80 to-black/90 p-3.5 rounded-2xl border border-amber-400/40 shadow-xl">
-                    <div class="text-[10px] uppercase tracking-wider text-amber-400 font-extrabold">CURRENCIES (FX)</div>
-                    <div id="topTotalFx" class="text-xl font-extrabold text-white mt-1 truncate">0 ₽</div>
-                    <div class="mt-2 pt-2 border-t border-white/10 space-y-1 text-[11px]">
-                        <div class="flex justify-between"><span class="text-white/55">USD:</span><span id="topTotalFxUsd" class="font-bold text-sky-400">$0</span></div>
-                        <div class="flex justify-between"><span class="text-white/55">EGP:</span><span id="topTotalFxEgp" class="font-bold text-amber-400">0 EGP</span></div>
-                    </div>
-                </div>
-            </div>
-            <div class="mt-2.5 bg-gradient-to-br from-emerald-950/80 via-slate-900/80 to-black/90 p-3.5 rounded-2xl border border-emerald-400/40 shadow-xl flex items-center justify-between gap-3">
-                <div class="min-w-0"><div class="text-[10px] uppercase tracking-wider text-emerald-400 font-extrabold">TOTAL I HAVE (RUB + FX)</div><div id="topTotalAllRub" class="text-2xl font-extrabold text-white mt-1 truncate">0 ₽</div></div>
-                <div class="text-[11px] space-y-1 text-right shrink-0"><div><span class="text-white/55">USD </span><span id="topTotalAllUsd" class="font-bold text-sky-400">$0</span></div><div><span class="text-white/55">EGP </span><span id="topTotalAllEgp" class="font-bold text-amber-400">0 EGP</span></div></div>
-            </div>
-        </div>
-    </header>
-
-    <!-- MAIN CONTENT -->
-    <main class="px-4 space-y-4 mt-1">
-
-        <!-- ==================== TAB 1: CASH & CURRENCIES ==================== -->
-        <div id="tab-cash" class="space-y-4 tab-view-animate">
-            <section class="ios-card p-4 space-y-3">
-                <div class="text-sm font-bold text-white">💼 What I have now</div>
-                <div class="ios-pill p-3 space-y-1.5">
-                    <div class="flex justify-between items-center"><span class="text-xs font-bold text-white">🇷🇺 Rubles (no currencies)</span><span id="bdRub" class="text-sm font-extrabold text-white">0 ₽</span></div>
-                    <div class="flex justify-between text-[10px] text-white/55"><span>💵 Cash notes</span><span id="bdCash"></span></div>
-                    <div class="flex justify-between text-[10px] text-white/55"><span>🏦 Bank</span><span id="bdBank"></span></div>
-                    <div class="flex justify-between text-[10px] text-white/55"><span>✨ Extra</span><span id="bdPlus"></span></div>
-                </div>
-                <div class="ios-pill p-3 space-y-1.5">
-                    <div class="flex justify-between items-center"><span class="text-xs font-bold text-white">🌍 Foreign currencies</span><span id="bdFx" class="text-sm font-extrabold text-sky-300">0 ₽</span></div>
-                    <div id="bdFxList" class="space-y-1"></div>
-                </div>
-                <div class="flex justify-between items-center px-1"><span class="text-xs font-bold text-emerald-300">Total (rubles + currencies)</span><span id="bdAll" class="text-lg font-extrabold text-white">0 ₽</span></div>
-                <div class="flex justify-between text-[10px] text-white/50 px-1"><span>+ Upcoming salary <span id="bdUp" class="font-bold text-white/70"></span></span><span>Projected <span id="bdProj" class="font-bold text-sky-300"></span></span></div>
             </section>
 
-            <div class="grid grid-cols-3 gap-2 text-center">
-                <div class="ios-pill p-2.5">
-                    <div class="text-[10px] text-white/60">RUB Notes</div>
-                    <div id="pillRubNotes" class="text-xs font-bold text-white mt-0.5">0 ₽</div>
-                </div>
-                <div class="ios-pill p-2.5">
-                    <div class="text-[10px] text-white/60">FX in RUB</div>
-                    <div id="pillForeignNotes" class="text-xs font-bold text-sky-400 mt-0.5">0 ₽</div>
-                </div>
-                <div class="ios-pill p-2.5">
-                    <div class="text-[10px] text-white/60">Unpaid Salary</div>
-                    <div id="pillSalary" class="text-xs font-bold text-emerald-400 mt-0.5">0 ₽</div>
-                </div>
-            </div>
 
             <section class="ios-card p-4 space-y-3">
                 <div class="flex items-center justify-between cursor-pointer" onclick="toggleSection('rubNotesBody', 'rubCollapseIcon')">
@@ -606,26 +577,26 @@ body{font-variant-numeric:tabular-nums}
             accounts: { bank: 0, plus: 0 },
             selectedMonth: 'Oct',
             months: {
-                'Jan': { role: '', rate: '', payDay1: 15, payDay2: 28, pay1: 0, pay2: 0, days: {}, times: {} },
-                'Feb': { role: '', rate: '', payDay1: 15, payDay2: 28, pay1: 0, pay2: 0, days: {}, times: {} },
-                'Mar': { role: '', rate: '', payDay1: 15, payDay2: 28, pay1: 0, pay2: 0, days: {}, times: {} },
-                'Apr': { role: '', rate: '', payDay1: 15, payDay2: 28, pay1: 0, pay2: 0, days: {}, times: {} },
-                'May': { role: '', rate: '', payDay1: 15, payDay2: 28, pay1: 0, pay2: 0, days: {}, times: {} },
-                'Jun': { role: '', rate: '', payDay1: 15, payDay2: 28, pay1: 0, pay2: 0, days: {}, times: {} },
-                'Jul': { role: '', rate: '', payDay1: 15, payDay2: 28, pay1: 0, pay2: 0, days: {}, times: {} },
-                'Aug': { role: '', rate: '', payDay1: 15, payDay2: 28, pay1: 0, pay2: 0, days: {}, times: {} },
+                'Jan': { role: '', rate: '', payDay1: 28, payDay2: 15, pay1: 0, pay2: 0, days: {}, times: {} },
+                'Feb': { role: '', rate: '', payDay1: 28, payDay2: 15, pay1: 0, pay2: 0, days: {}, times: {} },
+                'Mar': { role: '', rate: '', payDay1: 28, payDay2: 15, pay1: 0, pay2: 0, days: {}, times: {} },
+                'Apr': { role: '', rate: '', payDay1: 28, payDay2: 15, pay1: 0, pay2: 0, days: {}, times: {} },
+                'May': { role: '', rate: '', payDay1: 28, payDay2: 15, pay1: 0, pay2: 0, days: {}, times: {} },
+                'Jun': { role: '', rate: '', payDay1: 28, payDay2: 15, pay1: 0, pay2: 0, days: {}, times: {} },
+                'Jul': { role: '', rate: '', payDay1: 28, payDay2: 15, pay1: 0, pay2: 0, days: {}, times: {} },
+                'Aug': { role: '', rate: '', payDay1: 28, payDay2: 15, pay1: 0, pay2: 0, days: {}, times: {} },
                 'Sep': {
                     role: 'Cook (Повар)', rate: 350, payDay1: 25, payDay2: 10, pay1: 36750, pay2: 34825,
                     days: { 5: 16, 6: 10, 7: 12.5, 8: 12.5, 11: 16, 12: 16, 14: 12, 15: 10, 18: 14.5, 19: 10, 22: 12, 23: 7, 24: 16, 25: 14, 26: 13.5, 29: 12.5 },
                     times: {}
                 },
                 'Oct': {
-                    role: 'Chef (Шеф)', rate: 350, payDay1: 15, payDay2: 28, pay1: 0, pay2: 46000,
+                    role: 'Chef (Шеф)', rate: 350, payDay1: 28, payDay2: 15, pay1: 46000, pay2: 0,
                     days: { 1: 12.5, 2: 12, 3: 15, 6: 7.5, 7: 5, 8: 13.5, 9: 17, 10: 16, 13: 13, 14: 12, 15: 14, 16: 17, 17: 18, 20: 12.5, 21: 12.5, 22: 8, 23: 16, 24: 17, 27: 11.5, 28: 11.5 },
                     times: {}
                 },
-                'Nov': { role: '', rate: '', payDay1: 15, payDay2: 28, pay1: 0, pay2: 0, days: {}, times: {} },
-                'Dec': { role: '', rate: '', payDay1: 15, payDay2: 28, pay1: 0, pay2: 0, days: {}, times: {} }
+                'Nov': { role: '', rate: '', payDay1: 28, payDay2: 15, pay1: 0, pay2: 0, days: {}, times: {} },
+                'Dec': { role: '', rate: '', payDay1: 28, payDay2: 15, pay1: 0, pay2: 0, days: {}, times: {} }
             }
         };
 
@@ -636,7 +607,7 @@ body{font-variant-numeric:tabular-nums}
 
         MONTHS.forEach(m => {
             if (!state.months[m]) {
-                state.months[m] = { role: '', rate: '', payDay1: 15, payDay2: 28, pay1: 0, pay2: 0, days: {}, times: {} };
+                state.months[m] = { role: '', rate: '', payDay1: 28, payDay2: 15, pay1: 0, pay2: 0, days: {}, times: {} };
             } else {
                 if (!state.months[m].times) state.months[m].times = {};
             }
@@ -657,7 +628,7 @@ body{font-variant-numeric:tabular-nums}
             if (!Array.isArray(st.foreignNotes)) st.foreignNotes = [];
             if (!st.months) st.months = {};
             MONTHS.forEach(m => {
-                if (!st.months[m]) st.months[m] = { role: '', rate: '', payDay1: 15, payDay2: 28, pay1: 0, pay2: 0, days: {}, times: {} };
+                if (!st.months[m]) st.months[m] = { role: '', rate: '', payDay1: 28, payDay2: 15, pay1: 0, pay2: 0, days: {}, times: {} };
                 if (!st.months[m].days) st.months[m].days = {};
                 if (!st.months[m].times) st.months[m].times = {};
             });
@@ -667,12 +638,20 @@ body{font-variant-numeric:tabular-nums}
             }
             st.ui = Object.assign(structuredClone(DEFAULT_STATE.ui), st.ui || {});
             if (!st.ui.collapsed) st.ui.collapsed = {};
+            if (st.ui.collapsed.sumDetails === undefined) st.ui.collapsed.sumDetails = true;
             if (!Array.isArray(st.roles)) st.roles = structuredClone(DEFAULT_STATE.roles);
             MONTHS.forEach(m => { const r = st.months[m].role; if (r && !st.roles.includes(r)) st.roles.push(r); });
             MONTHS.forEach(m => [1, 2].forEach(sl => {
                 const x = st.months[m];
                 if (!x['ap' + sl]) { const v = parseNum(x['pay' + sl]), br = v > 0 ? breakdownAmt(v) : {}; x['rc' + sl] = br; x['rm' + sl] = false; x['ap' + sl] = { amt: v, notes: { ...br } }; }
             }));
+            if (!st.payLayoutV3) {      // old default 15 / 28  ->  Advance 28 / Salary 15 (amounts and received notes travel with their day)
+                MONTHS.forEach(m => {
+                    const x = st.months[m];
+                    if (parseNum(x.payDay1) === 15 && parseNum(x.payDay2) === 28) ['payDay', 'pay', 'rc', 'rm', 'ap'].forEach(k => { const t = x[k + '1']; x[k + '1'] = x[k + '2']; x[k + '2'] = t; });
+                });
+                st.payLayoutV3 = true;
+            }
             ['expenses', 'cats', 'anchors', 'payTrack', 'ledgerV2'].forEach(k => { delete st[k]; });
             if (!MONTHS.includes(st.selectedMonth)) st.selectedMonth = 'Oct';
             return st;
@@ -1214,20 +1193,6 @@ body{font-variant-numeric:tabular-nums}
 
             const bankAmt = parseNum(state.accounts.bank), plusAmt = parseNum(state.accounts.plus);
             const rubHave = rubNotesTotal + bankAmt + plusAmt, fxHave = foreignRubTotal, allHave = rubHave + fxHave;
-            const usdRub = parseNum(state.rates.usdRub) || 80.53, usdEgp = parseNum(state.rates.usdEgp) || 56.12;
-            const put = (v, idRub, idUsd, idEgp) => {
-                const u = v / usdRub;
-                document.getElementById(idRub).textContent = maskOrShow(`${fmt(v)} ₽`);
-                document.getElementById(idUsd).textContent = maskOrShow(`$${fmt(u, 1)}`);
-                document.getElementById(idEgp).textContent = maskOrShow(`${fmt(u * usdEgp, 0)} EGP`);
-            };
-            put(rubHave, 'topTotalRubOnly', 'topTotalRubOnlyUsd', 'topTotalRubOnlyEgp');
-            put(fxHave, 'topTotalFx', 'topTotalFxUsd', 'topTotalFxEgp');
-            put(allHave, 'topTotalAllRub', 'topTotalAllUsd', 'topTotalAllEgp');
-
-            document.getElementById('pillRubNotes').textContent = maskOrShow(`${fmt(rubNotesTotal)} ₽`);
-            document.getElementById('pillForeignNotes').textContent = maskOrShow(`${fmt(foreignRubTotal)} ₽`);
-            document.getElementById('pillSalary').textContent = maskOrShow(`${fmt(totalUnpaidSalary)} ₽`);
 
             const st = calcMonthStats(state.selectedMonth);
             document.getElementById('mTotalHours').textContent = +st.hours.toFixed(2);
@@ -1282,25 +1247,29 @@ body{font-variant-numeric:tabular-nums}
             scheduleSave(); updateTotalsAndSummary();
         }
 
-        let _curOptsHtml = null;
-        function currencySelectHtml(sel) {
-            if (!_curOptsHtml) {
-                const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-                const opt = c => `<option value="${c}" class="bg-slate-900 text-white">${c} — ${esc(WORLD_CURRENCIES[c].name)}</option>`;
-                const pop = POPULAR.filter(c => WORLD_CURRENCIES[c]);
-                const rest = Object.keys(WORLD_CURRENCIES).filter(c => !pop.includes(c)).sort();
-                _curOptsHtml = `<optgroup label="Popular">${pop.map(opt).join('')}</optgroup><optgroup label="All currencies (${rest.length + pop.length})">${rest.map(opt).join('')}</optgroup>`;
-            }
-            const legacy = WORLD_CURRENCIES[sel] ? '' : `<option value="${sel}" selected>${sel}</option>`;
-            return legacy + _curOptsHtml.replace(`value="${sel}" class`, `value="${sel}" selected class`);
+        let curPickRow = null;
+        function openCurrencyPicker(id) {
+            curPickRow = id;
+            const el = document.getElementById('curPicker'); el.classList.remove('hidden'); el.style.display = 'flex';
+            document.getElementById('curSearch').value = ''; renderCurrencyList('');
+            document.getElementById('curList').scrollTop = 0;
         }
+        function closeCurrencyPicker() { const el = document.getElementById('curPicker'); el.classList.add('hidden'); el.style.display = 'none'; curPickRow = null; }
+        function renderCurrencyList(q) {
+            q = q.trim().toLowerCase();
+            const row = state.foreignNotes.find(r => r.id === curPickRow), cur = row ? row.currency : '';
+            const codes = Object.keys(WORLD_CURRENCIES), pop = POPULAR.filter(c => WORLD_CURRENCIES[c]);
+            const list = q ? codes.filter(c => c.toLowerCase().includes(q) || WORLD_CURRENCIES[c].name.toLowerCase().includes(q)).slice(0, 80) : [...pop, ...codes.filter(c => !pop.includes(c)).sort()];
+            document.getElementById('curList').innerHTML = list.map(c => `<button onclick="pickCurrency('${c}')" class="w-full flex items-center gap-3 px-3 py-3 rounded-xl text-left ${c === cur ? 'bg-emerald-500/15 text-emerald-300' : 'text-white/90'}"><span class="font-extrabold text-sm w-12 shrink-0">${c}</span><span class="flex-1 text-xs text-white/55 truncate">${escHtml(WORLD_CURRENCIES[c].name)}</span>${c === cur ? '<span>✓</span>' : ''}</button>`).join('') || '<div class="text-center text-xs text-white/40 py-6">No match</div>';
+        }
+        function pickCurrency(c) { const id = curPickRow; closeCurrencyPicker(); if (id != null) onForeignCurrencyChange(id, c); }
         function foreignRowHtml(item) {
             const lbl = 'text-[9px] uppercase tracking-wider text-white/45 block mb-1 text-center';
             const inRub = parseNum(item.denom) * parseNum(item.count) * parseNum(item.rateToRub);
             return `
                 <div id="fx-row-${item.id}" class="ios-pill p-3 space-y-2.5">
                     <div class="flex items-center gap-2">
-                        <select onchange="onForeignCurrencyChange(${item.id}, this.value)" class="flex-1 min-w-0 ios-input text-xs font-bold px-2.5 py-2">${currencySelectHtml(item.currency)}</select>
+                        <button onclick="openCurrencyPicker(${item.id})" class="ios-press flex-1 min-w-0 ios-input text-left px-3 py-2.5 flex items-center justify-between gap-2"><span id="fx-cur-${item.id}" class="text-xs font-extrabold truncate">${item.currency} — ${escHtml((WORLD_CURRENCIES[item.currency] || {}).name || '')}</span><span class="text-white/40 text-xs">⌄</span></button>
                         <button onclick="removeForeignNoteRow(${item.id})" class="ios-press w-8 h-8 shrink-0 rounded-full bg-rose-500/15 text-rose-300 text-xs font-bold">✕</button>
                     </div>
                     <div class="grid grid-cols-3 gap-2">
@@ -1324,6 +1293,7 @@ body{font-variant-numeric:tabular-nums}
             if (newCurr === 'USD') row.rateToRub = state.rates.usdRub;
             else if (newCurr === 'EGP') row.rateToRub = +(state.rates.usdRub / state.rates.usdEgp).toFixed(3);
             else row.rateToRub = WORLD_CURRENCIES[newCurr]?.defaultRubRate || 0;
+            const curLab = document.getElementById(`fx-cur-${id}`); if (curLab) curLab.textContent = `${newCurr} — ${(WORLD_CURRENCIES[newCurr] || {}).name || ''}`;
             const rateInp = document.getElementById(`fx-rate-${id}`); if (rateInp) rateInp.value = row.rateToRub;
             const lblEl = document.getElementById(`fx-lbl-${id}`); if (lblEl) lblEl.textContent = `Note × Qty × Rate (${newCurr} → ₽)`;
             scheduleSave(); updateTotalsAndSummary();
@@ -1413,8 +1383,8 @@ body{font-variant-numeric:tabular-nums}
             cur.role = document.getElementById('mRole').value;
             const rVal = document.getElementById('mRate').value;
             cur.rate = rVal === '' ? '' : parseNum(rVal);
-            cur.payDay1 = Math.min(31, Math.max(1, parseInt(document.getElementById('mPayDay1Label').value) || 15));
-            cur.payDay2 = Math.min(31, Math.max(1, parseInt(document.getElementById('mPayDay2Label').value) || 28));
+            cur.payDay1 = Math.min(31, Math.max(1, parseInt(document.getElementById('mPayDay1Label').value) || 28));
+            cur.payDay2 = Math.min(31, Math.max(1, parseInt(document.getElementById('mPayDay2Label').value) || 15));
             cur.pay1 = parseNum(document.getElementById('mPay1').value);
             cur.pay2 = parseNum(document.getElementById('mPay2').value);
             scheduleSave(); updateTotalsAndSummary(); renderRoleChips(); renderRecvPanels(); schedulePayCommit();
@@ -1433,8 +1403,8 @@ body{font-variant-numeric:tabular-nums}
             });
             pills.innerHTML = ph;
             const cur = state.months[state.selectedMonth];
-            if (!cur.payDay1) cur.payDay1 = 15;
-            if (!cur.payDay2) cur.payDay2 = 28;
+            if (!cur.payDay1) cur.payDay1 = 28;
+            if (!cur.payDay2) cur.payDay2 = 15;
             if (!cur.times) cur.times = {};
 
             document.getElementById('sheetMonthTitle').textContent = `${state.selectedMonth} Payroll`;
@@ -1578,7 +1548,7 @@ body{font-variant-numeric:tabular-nums}
 
         // ---- collapsed sections ----
         function applyCollapsed() {
-            [['rubNotesBody', 'rubCollapseIcon'], ['fxNotesBody', 'fxCollapseIcon']].forEach(([b, i]) => {
+            [['rubNotesBody', 'rubCollapseIcon'], ['fxNotesBody', 'fxCollapseIcon'], ['sumDetails', 'sumDetailsIcon']].forEach(([b, i]) => {
                 const c = !!state.ui.collapsed[b];
                 document.getElementById(b).classList.toggle('collapsed', c);
                 document.getElementById(i).style.transform = c ? 'rotate(-90deg)' : 'rotate(0deg)';
@@ -1609,14 +1579,18 @@ body{font-variant-numeric:tabular-nums}
             return out;
         }
         function renderBreakdown(cash, bank, plus, fx, up) {
-            const R = v => maskOrShow(`${fmt(v)} ₽`), set = (id, t) => { const e = document.getElementById(id); if (e) e.textContent = t; };
-            const rub = cash + bank + plus;
-            set('bdRub', R(rub)); set('bdCash', R(cash)); set('bdBank', R(bank)); set('bdPlus', R(plus));
-            set('bdFx', R(fx)); set('bdAll', R(rub + fx)); set('bdUp', R(up)); set('bdProj', R(rub + fx + up));
+            const R = v => maskOrShow(`${fmt(v)} ₽`), set = (id, t) => { const e = document.getElementById(id); if (e) e.textContent = t; }, hid = state.hideBalance;
+            const rub = cash + bank + plus, now = rub + fx, proj = now + up;
+            const usdRub = parseNum(state.rates.usdRub) || 80.53, usdEgp = parseNum(state.rates.usdEgp) || 56.12, u = proj / usdRub;
+            const hp = document.getElementById('heroProj'); hp.textContent = R(proj);
+            hp.className = 'font-extrabold tracking-tight mt-1 bg-gradient-to-r from-emerald-300 to-sky-300 bg-clip-text text-transparent ' + (hp.textContent.length > 11 ? 'text-4xl' : 'text-5xl');
+            set('heroEq', hid ? '' : `≈ $${fmt(u, 0)} · ${fmt(u * usdEgp, 0)} EGP`);
+            set('sumRub', R(rub)); set('sumFx', R(fx)); set('sumUp', R(up)); set('sumNow', R(now));
+            set('bdCash', R(cash)); set('bdBank', R(bank)); set('bdPlus', R(plus));
             const by = {};
             state.foreignNotes.forEach(i => { const v = parseNum(i.denom) * parseNum(i.count); const o = by[i.currency] || (by[i.currency] = { v: 0, r: 0 }); o.v += v; o.r += v * parseNum(i.rateToRub); });
-            const rows = Object.entries(by), hid = state.hideBalance;
-            document.getElementById('bdFxList').innerHTML = rows.length ? rows.map(([c, o]) => `<div class="flex justify-between text-[10px] text-white/55"><span>${escHtml(c)}</span><span>${hid ? '••••' : fmt(o.v) + ' ' + escHtml(c)} <span class="text-white/35">≈ ${hid ? '••' : fmt(o.r) + ' ₽'}</span></span></div>`).join('') : '<div class="text-[10px] text-white/35">No foreign notes yet</div>';
+            const rows = Object.entries(by);
+            document.getElementById('bdFxList').innerHTML = rows.length ? rows.map(([c, o]) => `<div class="flex justify-between text-[11px] text-white/60"><span>${escHtml(c)}</span><span>${hid ? '••••' : fmt(o.v) + ' ' + escHtml(c)} <span class="text-white/35">≈ ${hid ? '••' : fmt(o.r) + ' ₽'}</span></span></div>`).join('') : '<div class="text-[11px] text-white/35">No foreign notes yet</div>';
         }
         function refreshFxRateInputs() {
             state.foreignNotes.forEach(i => { const el = document.getElementById(`fx-rate-${i.id}`); if (el && document.activeElement !== el) el.value = i.rateToRub; });
@@ -1672,5 +1646,14 @@ body{font-variant-numeric:tabular-nums}
             window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
         }
     </script>
+<div id="curPicker" class="hidden fixed inset-0 z-[60] bg-black/85 items-end justify-center" style="display:none" onclick="if(event.target===this)closeCurrencyPicker()">
+        <div class="w-full max-w-md rounded-t-3xl p-4 border-t border-white/10" style="background:#0e0e10;max-height:80vh;display:flex;flex-direction:column;gap:12px">
+            <div class="flex items-center gap-2">
+                <input id="curSearch" type="text" placeholder="Search currency" autocomplete="off" oninput="renderCurrencyList(this.value)" class="flex-1 min-w-0 ios-input text-sm px-3 py-2.5">
+                <button onclick="closeCurrencyPicker()" class="ios-press text-xs font-bold text-white/60 px-2 py-2">Close</button>
+            </div>
+            <div id="curList" class="overflow-y-auto space-y-0.5" style="-webkit-overflow-scrolling:touch;overscroll-behavior:contain"></div>
+        </div>
+    </div>
 </body>
 </html>
