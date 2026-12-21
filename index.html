@@ -19,7 +19,7 @@
 @font-face{font-family:'Inter';font-style:normal;font-weight:600;font-display:swap;src:url('fonts/Inter-600.woff2') format('woff2')}
 @font-face{font-family:'Inter';font-style:normal;font-weight:700;font-display:swap;src:url('fonts/Inter-700.woff2') format('woff2')}
 @font-face{font-family:'Inter';font-style:normal;font-weight:800;font-display:swap;src:url('fonts/Inter-800.woff2') format('woff2')}
-*{-webkit-tap-highlight-color:transparent;font-family:'Inter',-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",system-ui,sans-serif;box-sizing:border-box;font-variant-numeric:tabular-nums}
+*{-webkit-tap-highlight-color:transparent;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",'Inter',system-ui,sans-serif;box-sizing:border-box;font-variant-numeric:tabular-nums;letter-spacing:-.011em}
 html,body{margin:0;padding:0;background:#0a0906;color:#f2f2f4;overflow-x:hidden}
 html{-webkit-overflow-scrolling:touch;-webkit-text-size-adjust:100%}
 .iphone15-safe-top{padding-top:calc(env(safe-area-inset-top,0px) + 14px)}
@@ -34,12 +34,12 @@ html{-webkit-overflow-scrolling:touch;-webkit-text-size-adjust:100%}
 .tg-spot{position:fixed;top:-20vmax;left:50%;transform:translateX(-50%);width:130vmax;height:62vmax;z-index:-2;background:radial-gradient(ellipse at center,rgba(227,191,99,.11),transparent 70%);pointer-events:none}
 .tg-doodle-pattern{display:none}
 
-/* ===== v14 — Faceted Luxury: cut-corner glass, diamond chips, cooler optical depth ===== */
+/* ===== v14c — calmer, faster, consistent: one clear cut-corner signature (cards only), light blur, square-aligned chips ===== */
 .ios-card,.ios-dock{position:relative;isolation:isolate;
   background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(214,226,232,.025) 38%,rgba(0,0,0,.12) 100%),linear-gradient(135deg,rgba(227,191,99,.06),rgba(6,8,11,.66));
-  -webkit-backdrop-filter:blur(28px) saturate(170%);backdrop-filter:blur(28px) saturate(170%);
+  -webkit-backdrop-filter:blur(16px) saturate(130%);backdrop-filter:blur(16px) saturate(130%);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -1px 0 rgba(0,0,0,.32),0 1px 0 rgba(227,191,99,.1),0 24px 50px -22px rgba(0,0,0,.8),0 3px 10px -4px rgba(0,0,0,.55)}
-.ios-card{border-radius:30px 30px 30px 10px}
+.ios-card{border-radius:28px 28px 28px 10px}
 /* hero card: a warm lit surface — the one card on each screen that must read as unmistakably different, not another dark panel */
 .hero-card{background:radial-gradient(135% 160% at 28% -15%,rgba(253,243,217,.3),transparent 52%),radial-gradient(100% 90% at 100% 110%,rgba(227,191,99,.18),transparent 60%),linear-gradient(170deg,rgba(255,255,255,.08),rgba(0,0,0,.08) 40%,rgba(10,8,5,.78) 100%)!important;border-color:rgba(247,231,184,.3)}
 .hero-card::before{opacity:1!important}
@@ -50,14 +50,13 @@ html{-webkit-overflow-scrolling:touch;-webkit-text-size-adjust:100%}
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.85}
 .ios-card::after,.ios-dock::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
   background:linear-gradient(135deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,.03) 22%,transparent 42%);mix-blend-mode:overlay}
-.ios-pill{position:relative;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(0,0,0,.18));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.12);border-radius:14px 14px 14px 5px;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 6px 14px -8px rgba(0,0,0,.5)}
+.ios-pill{position:relative;background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(0,0,0,.26));border:1px solid rgba(255,255,255,.12);border-radius:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 6px 14px -8px rgba(0,0,0,.5)}
 .ios-input{background:rgba(0,0,0,.26);border:1px solid rgba(255,255,255,.12);border-radius:12px;color:#fff;-webkit-appearance:none;appearance:none;box-shadow:inset 0 1px 2px rgba(0,0,0,.4);transition:border-color .3s var(--spring),background .3s,box-shadow .3s}
 .ios-input:focus{outline:none;border-color:var(--sage);background:rgba(0,0,0,.3);box-shadow:inset 0 1px 2px rgba(0,0,0,.4),0 0 0 3px rgba(227,191,99,.18)}
 select.ios-input{background-image:none}
-/* section icon chip: rotated diamond facet — the new recurring geometric signature */
-.sec-badge{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:7px;background:rgba(227,191,99,.2);border:1px solid rgba(227,191,99,.4);color:#f7e7b8;flex-shrink:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 0 0 3px rgba(227,191,99,.07);transform:rotate(45deg);margin:0 3px}
-.sec-badge svg{width:13px;height:13px;transform:rotate(-45deg)}
-h2:has(.sec-badge),h3:has(.sec-badge){letter-spacing:-.01em}
+/* section icon chip: flat, square-aligned with the text baseline (no rotation — keeps every row visually level) */
+.sec-badge{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:8px;background:rgba(227,191,99,.2);border:1px solid rgba(227,191,99,.4);color:#f7e7b8;flex-shrink:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
+.sec-badge svg{width:13px;height:13px}
 
 /* ===== iPhone motion ===== */
 .ios-press{transition:transform .5s var(--bounce),background-color .25s,opacity .25s}
@@ -84,8 +83,8 @@ header>*{animation:rise .8s var(--spring) both}header>*:nth-child(2){animation-d
 .gold-text{background:linear-gradient(135deg,#fdf3d9 0%,#f7e7b8 28%,#e3bf63 58%,#a9832f 82%,#f0d58c 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .from-emerald-300.to-sky-300{--tw-gradient-from:#fdf3d9 var(--tw-gradient-from-position);--tw-gradient-to:#c29c52 var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),#e3bf63,var(--tw-gradient-to)}
 .gold-line{height:1px;background:linear-gradient(90deg,transparent,rgba(227,191,99,.55),transparent)}
-.gold-btn{background:linear-gradient(135deg,#fdf3d9 0%,#f7e7b8 22%,#e3bf63 55%,#c29c52 100%);color:#120f08;box-shadow:0 10px 26px -10px rgba(227,191,99,.55),inset 0 1px 0 rgba(255,255,255,.5);border:.5px solid rgba(255,255,255,.25);border-radius:16px 16px 16px 5px}
-.goal-cell{position:relative;display:flex;align-items:center;justify-content:center;height:34px;border-radius:9px 9px 9px 3px;font-size:10.5px;font-weight:800;border:.5px solid rgba(227,191,99,.22);background:rgba(227,191,99,.05);color:#f0d58c;transition:transform .35s var(--bounce),background .25s,color .25s,opacity .25s}
+.gold-btn{background:linear-gradient(135deg,#fdf3d9 0%,#f7e7b8 22%,#e3bf63 55%,#c29c52 100%);color:#120f08;box-shadow:0 10px 26px -10px rgba(227,191,99,.55),inset 0 1px 0 rgba(255,255,255,.5);border:.5px solid rgba(255,255,255,.25);border-radius:16px}
+.goal-cell{position:relative;display:flex;align-items:center;justify-content:center;height:34px;border-radius:10px;font-size:10.5px;font-weight:800;border:.5px solid rgba(227,191,99,.22);background:rgba(227,191,99,.05);color:#f0d58c;transition:transform .35s var(--bounce),background .25s,color .25s,opacity .25s}
 .goal-cell:active{transform:scale(.9)}
 .goal-cell.done{background:linear-gradient(135deg,#f7e7b8,#e3bf63);color:#141008;border-color:#f7e7b8;text-decoration:line-through;opacity:.92}
 #goalGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
@@ -123,7 +122,7 @@ body{font-variant-numeric:tabular-nums}
 .chev-ico{transition:transform .35s var(--spring);transform-origin:center}
 .dock-indicator{position:absolute;top:6px;bottom:6px;left:0;width:0;border-radius:18px;background:linear-gradient(165deg,rgba(253,243,217,.95),rgba(227,191,99,.92) 55%,rgba(169,131,47,.92));border:1px solid rgba(255,255,255,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 4px rgba(120,90,25,.3),0 2px 0 rgba(255,255,255,.15),0 12px 26px -8px rgba(227,191,99,.65),0 0 0 5px rgba(227,191,99,.07);transition:transform .6s var(--spring),width .6s var(--spring)}
 .ios-dock button{position:relative;z-index:1;transition:color .3s,transform .5s var(--bounce)}
-.dock-btn-active{color:#1c1608!important;transform:translateY(-3px)}
+.dock-btn-active{color:#1c1608!important}
 .no-scrollbar::-webkit-scrollbar{display:none}.no-scrollbar{-ms-overflow-style:none;scrollbar-width:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
