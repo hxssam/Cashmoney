@@ -27,7 +27,7 @@ html{-webkit-overflow-scrolling:touch;-webkit-text-size-adjust:100%}
 .tg-doodle-pattern{display:none}
 
 /* ===== Liquid Glass ===== */
-.ios-card,.ios-dock{position:relative;background:linear-gradient(160deg,rgba(227,191,99,.10),rgba(255,255,255,.028) 55%,rgba(227,191,99,.06));-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);box-shadow:0 22px 44px -16px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.2),inset 0 -1px 0 rgba(255,255,255,.05)}
+.ios-card,.ios-dock{background:linear-gradient(160deg,rgba(227,191,99,.10),rgba(255,255,255,.028) 55%,rgba(227,191,99,.06));-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);box-shadow:0 22px 44px -16px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.2),inset 0 -1px 0 rgba(255,255,255,.05)}
 .ios-card{border-radius:32px}
 .ios-card::before,.ios-dock::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(145deg,rgba(247,231,184,.62),rgba(227,191,99,.10) 38%,rgba(227,191,99,.08) 62%,rgba(227,191,99,.42));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
 .ios-card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(120% 55% at 12% -8%,rgba(247,231,184,.14),transparent 60%)}
@@ -95,11 +95,52 @@ body{font-variant-numeric:tabular-nums}
 
 /* Floating glass tab bar with sliding lens */
 .ios-dock{border-radius:9999px;margin-bottom:env(safe-area-inset-bottom,0px)}
+.chev-ico{transition:transform .35s var(--spring);transform-origin:center}
 .dock-indicator{position:absolute;top:6px;bottom:6px;left:0;width:0;border-radius:9999px;background:linear-gradient(180deg,rgba(247,231,184,.30),rgba(227,191,99,.16));border:.5px solid rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 18px -6px rgba(0,0,0,.7);transition:transform .6s var(--spring),width .6s var(--spring)}
 .ios-dock button{position:relative;z-index:1;transition:color .3s,transform .5s var(--bounce)}
 .dock-btn-active{color:var(--sage-hi)!important}
 .no-scrollbar::-webkit-scrollbar{display:none}.no-scrollbar{-ms-overflow-style:none;scrollbar-width:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* ---------- toast ---------- */
+#toastHost{position:fixed;left:0;right:0;bottom:calc(5.5rem + env(safe-area-inset-bottom,0px));z-index:70;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+.toast{pointer-events:auto;max-width:86vw;padding:10px 16px;border-radius:9999px;background:linear-gradient(160deg,rgba(227,191,99,.95),rgba(180,142,58,.95));color:#1a1206;font-weight:800;font-size:12px;box-shadow:0 10px 26px -8px rgba(0,0,0,.65);opacity:0;transform:translateY(8px) scale(.96);animation:toastIn .28s var(--spring) forwards,toastOut .3s ease forwards 2.1s}
+@keyframes toastIn{to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes toastOut{to{opacity:0;transform:translateY(-6px) scale(.97)}}
+
+/* ---------- archive (closed months) cards ---------- */
+.archive-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.archive-row .ar-btn{width:34px;height:34px;border-radius:9999px;display:flex;align-items:center;justify-content:center;background:rgba(227,191,99,.14);border:1px solid rgba(227,191,99,.3);font-size:14px}
+
+/* ---------- printable monthly report (hidden on screen) ---------- */
+.print-only{display:none}
+@media print{
+  @page{size:A4;margin:14mm}
+  html,body{background:#fff!important}
+  body *{visibility:hidden}
+  #printReport,#printReport *{visibility:visible}
+  #printReport{display:block!important;position:absolute;left:0;top:0;width:100%;color:#1a1a1a;font-family:ui-sans-serif,system-ui,sans-serif}
+  .pr-head{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+  .pr-logo{width:48px;height:48px;object-fit:contain}
+  .pr-brandtext{flex:1}
+  .pr-brand{font-size:19px;font-weight:800;color:#8a6a1f;letter-spacing:.02em}
+  .pr-sub{font-size:11px;color:#777}
+  .pr-when{text-align:right;font-size:10px;color:#777}
+  .pr-strong{font-weight:700;color:#222}
+  .pr-rule{height:2px;background:linear-gradient(90deg,#c9a33d,#8a6a1f 60%,transparent);margin:10px 0 16px}
+  .pr-title{font-size:22px;font-weight:800;margin:0 0 14px;color:#111}
+  .pr-grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+  .pr-grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px}
+  .pr-box{border:1px solid #ddd;border-radius:8px;padding:10px 12px}
+  .pr-lbl{font-size:10px;color:#888;text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}
+  .pr-val{font-size:15px;font-weight:800;color:#1a1a1a}
+  .pr-accent{color:#8a6a1f}
+  .pr-table{width:100%;border-collapse:collapse;margin-bottom:18px}
+  .pr-table td,.pr-table th{border:1px solid #ddd;padding:8px 10px;font-size:12px;text-align:left}
+  .pr-table th{background:#f4f0e4;font-weight:700;color:#555}
+  .pr-table .pr-total td{font-weight:800;background:#faf6ea;color:#111}
+  .pr-foot{display:flex;justify-content:space-between;font-size:10px;color:#888}
+}
 </style>
 </head>
 <body class="max-w-md mx-auto pb-32 iphone15-safe-top">
@@ -307,7 +348,7 @@ body{font-variant-numeric:tabular-nums}
                     <span class="text-xs text-white/55">Total now (rubles + currencies)</span>
                     <span id="sumNow" class="text-base font-extrabold text-white">0 ₽</span>
                 </div>
-                <button onclick="toggleSection('sumDetails','sumDetailsIcon')" class="ios-press w-full flex items-center justify-center gap-1.5 text-[11px] font-bold text-white/50 py-1">Details <span id="sumDetailsIcon">▼</span></button>
+                <button onclick="toggleSection('sumDetails','sumDetailsIcon')" class="ios-press w-full flex items-center justify-center gap-1.5 text-[11px] font-bold text-white/50 py-1">Details <span id="sumDetailsIcon" class=" chev-ico inline-flex"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button>
                 <div id="sumDetails" class="collapsible"><div class="space-y-1.5">
                     <div class="flex justify-between text-[11px] text-white/60"><span>💵 Cash notes</span><span id="bdCash"></span></div>
                     <div class="flex justify-between text-[11px] text-white/60"><span>🏦 Bank</span><span id="bdBank"></span></div>
@@ -339,7 +380,7 @@ body{font-variant-numeric:tabular-nums}
             <section class="ios-card p-4 space-y-3">
                 <div class="flex items-center justify-between cursor-pointer" onclick="toggleSection('rubNotesBody', 'rubCollapseIcon')">
                     <div class="flex items-center gap-2">
-                        <span id="rubCollapseIcon" class="text-xs text-white/60">▼</span>
+                        <span id="rubCollapseIcon" class="text-white/60 chev-ico inline-flex"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
                         <div>
                             <h2 class="text-sm font-bold text-white">🇷🇺 Russian Ruble Notes</h2>
                             <p class="text-[10px] text-white/50">Tap to collapse/expand</p>
@@ -355,7 +396,7 @@ body{font-variant-numeric:tabular-nums}
             <section class="ios-card p-4 space-y-3">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-2 cursor-pointer flex-1" onclick="toggleSection('fxNotesBody', 'fxCollapseIcon')">
-                        <span id="fxCollapseIcon" class="text-xs text-white/60">▼</span>
+                        <span id="fxCollapseIcon" class="text-white/60 chev-ico inline-flex"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
                         <div>
                             <h2 class="text-sm font-bold text-white">🌍 World Currencies (<span id="fxCountBadge">0</span>)</h2>
                             <p class="text-[10px] text-white/50">Tap to collapse/expand</p>
@@ -506,6 +547,8 @@ body{font-variant-numeric:tabular-nums}
                     </div>
                 </div>
 
+                <button onclick="closeMonth()" id="closeMonthBtn" class="ios-press w-full gold-btn font-extrabold text-xs py-2.5 rounded-xl flex items-center justify-center gap-1.5">📁 <span>Close This Month</span></button>
+
                 <div class="ios-pill p-2.5"><label class="text-[10px] text-white/55 block mb-1.5">Quick positions</label><div id="roleChips" class="flex gap-1.5 overflow-x-auto no-scrollbar"></div></div>
                 <div class="grid grid-cols-2 gap-2.5">
                     <div class="ios-pill p-2.5">
@@ -543,6 +586,23 @@ body{font-variant-numeric:tabular-nums}
                     </div>
                 </div>
                 <div id="daysGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-2"></div>
+            </section>
+
+            <section class="ios-card p-4 space-y-3">
+                <div class="flex items-center justify-between cursor-pointer" onclick="toggleSection('archiveBody','archiveIcon')">
+                    <div class="flex items-center gap-2">
+                        <span id="archiveIcon" class="text-white/60 chev-ico inline-flex"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
+                        <div>
+                            <h2 class="text-sm font-bold text-white">📚 Closed Months (<span id="archiveCount">0</span>)</h2>
+                            <p class="text-[10px] text-white/50">One tap: a PDF report per month, or all of them in one Excel file</p>
+                        </div>
+                    </div>
+                </div>
+                <div id="archiveBody" class="collapsible pt-1 space-y-2.5">
+                    <button onclick="exportClosedMonthsCSV()" class="ios-press w-full ios-pill py-2.5 font-bold text-xs text-emerald-300 flex items-center justify-center gap-1.5">📊 Export All to Excel</button>
+                    <div id="archiveList" class="space-y-2"></div>
+                    <p id="archiveEmpty" class="text-center text-[11px] text-white/40 py-1">No months closed yet</p>
+                </div>
             </section>
 
             <section class="ios-card p-3 flex items-center justify-between gap-2 text-xs">
@@ -608,6 +668,7 @@ body{font-variant-numeric:tabular-nums}
     </main>
 
     <!-- Floating Glass Tab Bar -->
+    <div id="toastHost"></div>
     <nav id="dock" class="fixed bottom-4 left-4 right-4 z-40 max-w-md mx-auto ios-dock p-1.5 grid grid-cols-4 gap-1 text-center"><span id="dockIndicator" class="dock-indicator"></span><button onclick="switchTab('cash')" id="nav-cash" class="ios-press py-2 rounded-full text-[10px] font-bold flex flex-col items-center gap-0.5 dock-btn-active"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h15a3 3 0 013 3v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/><path d="M3 7l12-3v3"/><circle cx="16.5" cy="14" r="1.2"/></svg><span>Cash & FX</span></button><button onclick="switchTab('goal')" id="nav-goal" class="ios-press py-2 rounded-full text-[10px] font-bold flex flex-col items-center gap-0.5 text-white/60"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/><path d="M12 4V2M12 22v-2M4 12H2M22 12h-2"/></svg><span>Goal</span></button><button onclick="switchTab('shift')" id="nav-shift" class="ios-press py-2 rounded-full text-[10px] font-bold flex flex-col items-center gap-0.5 text-white/60"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Shift Time</span></button><button onclick="switchTab('sheet')" id="nav-sheet" class="ios-press py-2 rounded-full text-[10px] font-bold flex flex-col items-center gap-0.5 text-white/60"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Payroll</span></button></nav>
 
     <script>
@@ -653,6 +714,7 @@ body{font-variant-numeric:tabular-nums}
             selectedYear: 2026,
             loans: [],
             goal: null,
+            closedMonths: [],
             months: {
                 '2026-Jan': { role: '', rate: '', payDay1: 28, payDay2: 15, pay1: 0, pay2: 0, days: {}, times: {} },
                 '2026-Feb': { role: '', rate: '', payDay1: 28, payDay2: 15, pay1: 0, pay2: 0, days: {}, times: {} },
@@ -708,6 +770,7 @@ body{font-variant-numeric:tabular-nums}
             }));
             if (!Array.isArray(st.loans)) st.loans = [];
             if (st.goal && typeof st.goal !== 'object') st.goal = null;
+            if (!Array.isArray(st.closedMonths)) st.closedMonths = [];
             if (!st.payLayoutV2) {
                 MKEYS(st).forEach(m => { const x = st.months[m]; if (parseNum(x.payDay1) > parseNum(x.payDay2)) { [x.payDay1, x.payDay2] = [x.payDay2, x.payDay1]; [x.pay1, x.pay2] = [x.pay2, x.pay1]; } });
                 st.payLayoutV2 = true;
@@ -733,7 +796,7 @@ body{font-variant-numeric:tabular-nums}
             st.ui.pinnedMonth = typeof st.ui.pinnedMonth === 'string' ? st.ui.pinnedMonth : '';
             return st;
         }
-        function YEARS() { const y = new Date().getFullYear(); const out = []; for (let i = 2026; i <= Math.max(y + 1, 2028); i++) out.push(i); return out; }
+        function YEARS() { const y = new Date().getFullYear(); const out = []; for (let i = y - 1; i <= y + 5; i++) out.push(i); return out; }
         function MKEYS(st) { return Object.keys((st || state).months || {}); }
         function curKey() { return MK(state.selectedYear, state.selectedMonth); }
         function curMonth() { return state.months[curKey()] || (state.months[curKey()] = { role: '', rate: '', payDay1: 28, payDay2: 15, pay1: 0, pay2: 0, days: {}, times: {} }); }
@@ -1545,7 +1608,7 @@ body{font-variant-numeric:tabular-nums}
             renderMonthSheet();
             updateTotalsAndSummary();
             restoreShiftForm();
-            applyCollapsed(); renderLogPickers(); renderRoleChips(); updatePinButtons(); renderLoans(); renderGoal();
+            applyCollapsed(); renderLogPickers(); renderRoleChips(); updatePinButtons(); renderLoans(); renderGoal(); renderClosedMonths();
             switchTab(['cash', 'goal', 'shift', 'sheet'].includes(state.ui.tab) ? state.ui.tab : 'cash', true);
             if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
             requestAnimationFrame(moveDockIndicator);
@@ -1582,7 +1645,124 @@ body{font-variant-numeric:tabular-nums}
                 initApp();
             }
         }
-        
+
+        // ================= Close Month: archive + single-page PDF report + combined Excel export =================
+        function showToast(msg) {
+            const host = document.getElementById('toastHost');
+            if (!host) return;
+            const t = document.createElement('div');
+            t.className = 'toast';
+            t.textContent = msg;
+            host.appendChild(t);
+            setTimeout(() => t.remove(), 2450);
+        }
+        function monthLabel(mKey) {
+            const { year, mon } = splitKey(mKey);
+            return `${mon} ${year}`;
+        }
+        function closeMonth() {
+            const key = curKey();
+            const m = curMonth();
+            const stats = calcMonthStats(key);
+            if (!stats.hours && !parseNum(m.pay1) && !parseNum(m.pay2)) {
+                if (!confirm(`${monthLabel(key)} has no hours or payments recorded yet. Close it anyway?`)) return;
+            }
+            const rec = {
+                key, label: monthLabel(key),
+                role: m.role || '—', rate: parseNum(m.rate),
+                hours: stats.hours, shifts: stats.shifts, gross: stats.gross,
+                payLbl1: document.getElementById('payLbl1').textContent.replace(/^[^\s]+\s*/, ''),
+                payLbl2: document.getElementById('payLbl2').textContent.replace(/^[^\s]+\s*/, ''),
+                payDay1: parseNum(m.payDay1), payDay2: parseNum(m.payDay2),
+                pay1: parseNum(m.pay1), pay2: parseNum(m.pay2),
+                remaining: stats.remaining,
+                closedAt: new Date().toISOString()
+            };
+            const i = state.closedMonths.findIndex(x => x.key === key);
+            if (i >= 0) state.closedMonths[i] = rec; else state.closedMonths.push(rec);
+            persist();
+            renderClosedMonths();
+            showToast(`✓ ${monthLabel(key)} closed & saved`);
+        }
+        function deleteClosedMonth(key, btn) {
+            if (btn && !btn.dataset.armed) {
+                btn.dataset.armed = '1';
+                btn.textContent = '✓';
+                setTimeout(() => { if (btn.dataset.armed) { btn.dataset.armed = ''; btn.textContent = '🗑'; } }, 2200);
+                return;
+            }
+            state.closedMonths = state.closedMonths.filter(x => x.key !== key);
+            persist();
+            renderClosedMonths();
+        }
+        function renderClosedMonths() {
+            const list = document.getElementById('archiveList');
+            const empty = document.getElementById('archiveEmpty');
+            const count = document.getElementById('archiveCount');
+            if (!list) return;
+            const rows = [...state.closedMonths].sort((a, b) => a.key < b.key ? 1 : -1);
+            count.textContent = rows.length;
+            empty.classList.toggle('hidden', rows.length > 0);
+            list.innerHTML = rows.map(r => `
+                <div class="archive-row">
+                    <div class="min-w-0">
+                        <div class="text-xs font-bold text-white truncate">${escHtml(r.label)}</div>
+                        <div class="text-[10px] text-white/50">${escHtml(r.role)} • ${r.hours}h • <span class="text-emerald-400 font-semibold">${Math.round(r.gross).toLocaleString()} ₽</span></div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button class="ar-btn" onclick="printMonthReport('${r.key}')" aria-label="PDF">📄</button>
+                        <button class="ar-btn text-rose-300" onclick="deleteClosedMonth('${r.key}', this)" aria-label="Delete">🗑</button>
+                    </div>
+                </div>`).join('');
+        }
+        function printMonthReport(key) {
+            const r = state.closedMonths.find(x => x.key === key);
+            if (!r) return;
+            const logo = document.querySelector('#profileAvatarFallback img');
+            document.getElementById('prLogo').src = logo ? logo.src : '';
+            document.getElementById('prGenDate').textContent = todayStr();
+            document.getElementById('prTitle').textContent = `${r.label} — Payroll Report`;
+            document.getElementById('prRole').textContent = r.role;
+            document.getElementById('prRate').textContent = r.rate ? `${r.rate} ₽/hr` : '—';
+            document.getElementById('prHours').textContent = r.hours;
+            document.getElementById('prShifts').textContent = r.shifts;
+            document.getElementById('prGross').textContent = `${Math.round(r.gross).toLocaleString()} ₽`;
+            document.getElementById('prLbl1').textContent = r.payLbl1 || 'Advance';
+            document.getElementById('prDay1').textContent = r.payDay1 || '—';
+            document.getElementById('prPay1').textContent = `${Math.round(r.pay1).toLocaleString()} ₽`;
+            document.getElementById('prLbl2').textContent = r.payLbl2 || 'Salary';
+            document.getElementById('prDay2').textContent = r.payDay2 || '—';
+            document.getElementById('prPay2').textContent = `${Math.round(r.pay2).toLocaleString()} ₽`;
+            document.getElementById('prRemaining').textContent = `${Math.round(r.remaining).toLocaleString()} ₽`;
+            document.getElementById('prClosedOn').textContent = r.closedAt ? r.closedAt.slice(0, 10) : todayStr();
+            setTimeout(() => window.print(), 60);
+        }
+        function csvCell(v) {
+            const s = String(v ?? '');
+            return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+        }
+        function exportClosedMonthsCSV() {
+            if (!state.closedMonths.length) { showToast('No closed months yet'); return; }
+            const rows = [...state.closedMonths].sort((a, b) => a.key < b.key ? -1 : 1);
+            const header = ['Month', 'Role', 'Rate (₽/hr)', 'Hours', 'Shifts', 'Gross (₽)', 'Advance Label', 'Advance Day', 'Advance (₽)', 'Salary Label', 'Salary Day', 'Salary (₽)', 'Remaining (₽)', 'Closed On'];
+            const lines = [header.map(csvCell).join(',')];
+            rows.forEach(r => {
+                lines.push([
+                    r.label, r.role, r.rate, r.hours, r.shifts, Math.round(r.gross),
+                    r.payLbl1, r.payDay1, Math.round(r.pay1),
+                    r.payLbl2, r.payDay2, Math.round(r.pay2),
+                    Math.round(r.remaining), r.closedAt ? r.closedAt.slice(0, 10) : ''
+                ].map(csvCell).join(','));
+            });
+            const csv = '\uFEFF' + lines.join('\r\n'); // UTF-8 BOM so Excel renders Cyrillic correctly
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'hossam_pro_closed_months.csv';
+            a.click();
+            showToast('📊 Excel file ready — check Downloads');
+        }
+
         // ================= v2: icons, lock mode, pickers, roles, pin, expenses =================
         const escHtml = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
         const eyeSvg = hidden => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>${hidden ? '<path d="M4 4l16 16"/>' : ''}</svg>`;
@@ -1634,6 +1814,7 @@ body{font-variant-numeric:tabular-nums}
             state.loans.push({ id: Date.now(), name, amount, src: loanSrc, date: todayStr(), returned: false });
             nameEl.value = ''; amtEl.value = '';
             afterMoneyMove();
+            showToast(`🤝 ${name} noted — ${amount.toLocaleString()} ₽`);
         }
         function returnLoan(id, to) {
             const l = state.loans.find(x => x.id === id);
@@ -1641,6 +1822,7 @@ body{font-variant-numeric:tabular-nums}
             moveAccount(to, parseNum(l.amount));
             l.returned = true; l.returnedTo = to; l.returnDate = todayStr();
             afterMoneyMove();
+            showToast(`✓ ${l.name} returned to ${ACC[to].n}`);
         }
         function unreturnLoan(id) {
             const l = state.loans.find(x => x.id === id);
@@ -1944,6 +2126,42 @@ body{font-variant-numeric:tabular-nums}
                 <button onclick="closeCurrencyPicker()" class="ios-press text-xs font-bold text-white/60 px-2 py-2">Close</button>
             </div>
             <div id="curList" class="overflow-y-auto space-y-0.5" style="-webkit-overflow-scrolling:touch;overscroll-behavior:contain"></div>
+        </div>
+    </div>
+
+    <div id="printReport" class="print-only">
+        <div class="pr-head">
+            <img id="prLogo" class="pr-logo" alt="">
+            <div class="pr-brandtext">
+                <div class="pr-brand">Hossam Pro</div>
+                <div class="pr-sub">Monthly Payroll Report</div>
+            </div>
+            <div class="pr-when">
+                <div>Generated</div>
+                <div id="prGenDate" class="pr-strong"></div>
+            </div>
+        </div>
+        <div class="pr-rule"></div>
+        <h1 id="prTitle" class="pr-title"></h1>
+        <div class="pr-grid2">
+            <div class="pr-box"><div class="pr-lbl">Role / Position</div><div id="prRole" class="pr-val"></div></div>
+            <div class="pr-box"><div class="pr-lbl">Hourly Rate</div><div id="prRate" class="pr-val"></div></div>
+        </div>
+        <div class="pr-grid3">
+            <div class="pr-box"><div class="pr-lbl">Total Hours</div><div id="prHours" class="pr-val"></div></div>
+            <div class="pr-box"><div class="pr-lbl">Total Shifts</div><div id="prShifts" class="pr-val"></div></div>
+            <div class="pr-box"><div class="pr-lbl">Gross Salary</div><div id="prGross" class="pr-val pr-accent"></div></div>
+        </div>
+        <table class="pr-table">
+            <tr><th>Payment</th><th>Day</th><th>Amount</th></tr>
+            <tr><td id="prLbl1"></td><td id="prDay1"></td><td id="prPay1"></td></tr>
+            <tr><td id="prLbl2"></td><td id="prDay2"></td><td id="prPay2"></td></tr>
+            <tr class="pr-total"><td colspan="2">Remaining</td><td id="prRemaining"></td></tr>
+        </table>
+        <div class="pr-rule"></div>
+        <div class="pr-foot">
+            <div>Closed on <span id="prClosedOn" class="pr-strong"></span></div>
+            <div class="pr-foot-r">Hossam Pro — Gold Edition</div>
         </div>
     </div>
 </body>
