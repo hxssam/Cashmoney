@@ -1,6 +1,7 @@
 /* Hossam Pro service worker: works offline after the first visit */
-const V = 'hossam-pro-gold-v8';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
+const V = 'hossam-pro-gold-v9';
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
+  'fonts/Inter-400.woff2', 'fonts/Inter-500.woff2', 'fonts/Inter-600.woff2', 'fonts/Inter-700.woff2', 'fonts/Inter-800.woff2'];
 const LIVE_API = /@fawazahmed0|open\.er-api\.com|exchangerate-api\.com/;      // exchange rates always go to the network
 const STATIC_CDN = /^(cdn\.tailwindcss\.com|fonts\.googleapis\.com|fonts\.gstatic\.com)$/;
 
