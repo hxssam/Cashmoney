@@ -49,7 +49,7 @@ setHooks({ afterFlush: cloudPush });
 export function pushPhotos() {
   if (!cloudUid || !cloudReady || !window.firebase) return;
   const ph = exportPhotos(); if (!Object.keys(ph).length) return;
-  firebase.firestore().collection('hossamProUsers').doc(cloudUid).set({ photos: ph, photosAt: Date.now() }, { merge: true }).catch(() => {});
+  firebase.firestore().collection('hossamProUsers').doc(cloudUid).set({ photos: ph, photosAt: Date.now() }, { merge: true }).catch(() => { cloud.toast && cloud.toast('Photos could not sync'); });
 }
 onLocalPhotoChange(pushPhotos);
 const syncPhotos = data => { try { const r = mergePhotos(data && data.photos); if (r.push) pushPhotos(); } catch (e) {} };

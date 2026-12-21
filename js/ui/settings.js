@@ -51,7 +51,7 @@ export function openSettings(ctx) {
       <button class="setrow" data-reset><span class="ico" style="color:var(--rose)">${icon('trash')}</span><div><b style="color:var(--rose)">Reset everything</b><small>Back to the original numbers</small></div>${icon('chevr')}</button>
       <input type="file" accept="application/json,.json" data-ifile hidden>
     </div>
-    <div class="hrs" style="text-align:center;padding:4px 0 8px">Hossam Pro 2.6 · Liquid Glass</div>
+    <div class="hrs" style="text-align:center;padding:4px 0 8px">Hossam Pro 2.7 · Liquid Glass</div>
   </div>`);
   const $b = s => $(s, body);
   const sh = sheet({ title: 'Settings', body, full: true });

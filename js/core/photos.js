@@ -2,7 +2,7 @@
 const PKEY = 'hossam_note_photos', TKEY = 'hossam_note_photos_t';
 let P = null, T = null; const hooks = new Set();
 const rd = k => { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } };
-const load = () => { if (!P) { P = rd(PKEY); T = rd(TKEY); } };
+const load = () => { if (!P) { P = rd(PKEY); T = rd(TKEY); let fix = false; Object.keys(P).forEach(d => { if (!T[d]) { T[d] = 1; fix = true; } }); if (fix) save(); } };
 const save = () => { try { localStorage.setItem(PKEY, JSON.stringify(P)); localStorage.setItem(TKEY, JSON.stringify(T)); return true; } catch (e) { return false; } };
 const ping = () => { try { dispatchEvent(new Event('notephotos')); } catch (e) {} };
 export const photoOf = d => { load(); return P[d] || ''; };
