@@ -48,9 +48,9 @@ function placeLens(instant) {
   const tf = `translateX(${b.offsetLeft}px)`, w = b.offsetWidth, glass = navLens.firstElementChild;
   if (instant || navLens._w === undefined) { navLens.style.width = w + 'px'; navLens.style.transform = tf; navLens._w = w; return; }
   navLens.style.width = w + 'px'; navLens._w = w;
-  anim(navLens, { transform: tf }, { type: spring, stiffness: 230, damping: 21, mass: .9 });
+  anim(navLens, { transform: tf }, { type: spring, stiffness: 380, damping: 26, mass: .9 });
   // liquid squash & stretch while the glass travels
-  anim(glass, { transform: ['scale(1,1)', 'scale(1.28,.9)', 'scale(.97,1.04)', 'scale(1,1)'] }, { duration: .62, ease: 'easeInOut' });
+  anim(glass, { transform: ['scale(1,1)', 'scale(1.28,.9)', 'scale(.97,1.04)', 'scale(1,1)'] }, { duration: .42, ease: 'easeInOut' });
 }
 function popIcon(b) { const s = $('svg', b); if (s) anim(s, { transform: ['scale(.62) rotate(-14deg)', 'scale(1.16) rotate(4deg)', 'scale(1) rotate(0deg)'] }, { duration: .5, ease: [.22, 1, .36, 1] }); }
 addEventListener('resize', () => placeLens(true));
@@ -105,9 +105,9 @@ const start = TABS.some(t => t[0] === state.ui.tab2) ? state.ui.tab2 : 'home';
   initLock();
   if (!storageOk) toast('Storage is blocked — changes will not be saved');
   // idle work: prefetch the other screens, then cloud + service worker
-  const idle = window.requestIdleCallback || (f => setTimeout(f, 600));
-  idle(() => { Object.keys(loaders).forEach(k => ensure(k).catch(() => {})); });
-  setTimeout(() => cloudInit(), 1200);
+  const idle = (f, t) => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: t }) : setTimeout(f, 200));
+  idle(() => { Object.keys(loaders).forEach(k => ensure(k).catch(() => {})); }, 350);
+  setTimeout(() => idle(() => cloudInit(), 3000), 1800);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => placeLens(true));
 })();
 

@@ -1,5 +1,5 @@
 // Hossam Pro 2 service worker. Bump V on every release: the new worker precaches fresh copies, then takes over.
-const V = 'hossam-pro2-v2';
+const V = 'hossam-pro2-v3';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'css/app.css', 'vendor/motion.js',
   'js/main.js', 'js/core/data.js', 'js/core/util.js', 'js/core/store.js', 'js/core/calc.js', 'js/core/fx.js', 'js/core/cloud.js', 'js/core/security.js', 'js/core/currencies.js',
   'js/ui/icons.js', 'js/ui/kit.js', 'js/ui/common.js', 'js/ui/settings.js', 'js/ui/lock.js', 'js/ui/theme.js', 'js/ui/banknotes.js',
@@ -18,7 +18,13 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (url.origin !== location.origin) return; // live FX APIs & anything cross-origin go straight to the network
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req, { cache: 'no-store' }).catch(() => caches.match('index.html')));
+    if (url.pathname.includes('/legacy/')) return; // the previous app has its own worker
+    // instant open: serve the cached shell, refresh it in the background (a new worker version reloads the page when it differs)
+    e.respondWith(caches.open(V).then(async c => {
+      const hit = await c.match('index.html');
+      const net = fetch(req, { cache: 'no-store' }).then(r => { if (r.ok) c.put('index.html', r.clone()); return r; }).catch(() => null);
+      return hit || (await net) || Response.error();
+    }));
     return;
   }
   // stale-while-revalidate for the app's own files

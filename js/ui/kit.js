@@ -8,7 +8,7 @@ export function el(html) { const t = document.createElement('template'); t.inner
 export const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ── motion ──
-export const SPRING = { type: spring, stiffness: 320, damping: 26, mass: 1 };
+export const SPRING = { type: spring, stiffness: 460, damping: 32, mass: 1 };
 export const SOFT = { type: spring, stiffness: 180, damping: 22 };
 export function anim(node, kf, opts = {}) {
   if (!node) return { finished: Promise.resolve() };
@@ -18,9 +18,9 @@ export function anim(node, kf, opts = {}) {
 /** staggered entrance for a screen's blocks */
 export function enter(root) {
   if (reduced) return;
-  const items = [...root.querySelectorAll(':scope > .rise, :scope > * > .rise')].slice(0, 14);
+  const items = [...root.querySelectorAll(':scope > .rise, :scope > * > .rise')].slice(0, 8);
   items.forEach((n, i) => {
-    anim(n, { opacity: [0, 1], transform: ['translate3d(0,18px,0) scale(.985)', 'translate3d(0,0,0) scale(1)'] }, { duration: .55, delay: .03 + i * .045, ease: [.22, 1, .36, 1] });
+    anim(n, { opacity: [0, 1], transform: ['translate3d(0,9px,0)', 'translate3d(0,0,0)'] }, { duration: .24, delay: i * .018, ease: [.22, 1, .36, 1] });
   });
 }
 const counters = new WeakMap();
@@ -31,7 +31,7 @@ export function countTo(node, to, fmtFn, after) {
   cancelAnimationFrame(prev.raf);
   const from = prev.init ? prev.v : 0;
   if (reduced || from === to || Math.abs(to - from) < 0.5) { node.textContent = fmtFn(to); prev.v = to; prev.init = true; counters.set(node, prev); after && after(); return; }
-  const t0 = performance.now(), dur = prev.init ? 520 : 900;
+  const t0 = performance.now(), dur = prev.init ? 300 : 460;
   const tick = now => {
     const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 4);
     const val = from + (to - from) * e;

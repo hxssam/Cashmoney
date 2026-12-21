@@ -7,7 +7,7 @@ import { onBaseRate, syncRates, defaultRate } from '../core/fx.js';
 import { icon } from '../ui/icons.js';
 import { $, $$, el, countTo, fit, segmented, press, sheet, toast, anim, SPRING, enter } from '../ui/kit.js';
 import { mask } from '../ui/common.js';
-import { noteSrc, NOTE_INFO } from '../ui/banknotes.js';
+import { noteSrc, NOTE_INFO, hasPhoto, setPhoto, photoToNote } from '../ui/banknotes.js';
 
 const money = v => { const s = fmt(v); return s.length > 9 ? fmtCompact(v) : s; };
 
@@ -54,9 +54,11 @@ export default function create(ctx) {
 
   // ── rubles ──
   r.notes.innerHTML = RUB_DENOMS.map(d => `<div class="row nrow" data-d="${d}">
-      <button type="button" class="notebtn" data-note="${d}" aria-label="${d} ruble note"><img class="note" alt="${d} ₽" src="${noteSrc(d)}" width="108" height="47" decoding="async" draggable="false"></button>
+      <button type="button" class="notebtn" data-note="${d}" aria-label="${d} ruble note"><img class="note" data-ni="${d}" alt="${d} ₽" src="${noteSrc(d)}" width="108" height="47" decoding="async" draggable="false"></button>
       <div class="stepper"><button type="button" data-s="-1" aria-label="Minus">−</button><input class="in c num" inputmode="numeric" data-in="${d}"><button type="button" class="p" data-s="1" aria-label="Plus">+</button></div>
       <div class="nsub v num" data-sub="${d}"></div></div>`).join('');
+  // warm the image cache while the phone is idle so the first visit paints instantly
+  RUB_DENOMS.forEach(d => { const im = new Image(); im.src = noteSrc(d); im.decode && im.decode().catch(() => {}); });
   $$('[data-s]', r.notes).forEach(b => {
     const d = +b.closest('[data-d]').dataset.d, dlt = +b.dataset.s;
     press(b, () => { state.rubNotes[d] = Math.max(0, parseNum(state.rubNotes[d]) + dlt); commit(); });
@@ -64,8 +66,17 @@ export default function create(ctx) {
   r.notes.addEventListener('click', e => {
     const nb = e.target.closest('[data-note]'); if (!nb) return;
     const d = +nb.dataset.note, info = NOTE_INFO[d], c = parseNum(state.rubNotes[d]);
-    const body = el(`<div class="nbig"><img alt="${d} ₽" src="${noteSrc(d)}"><div><b>${info.place}</b><small>${info.what}</small></div>
-      <div class="grid2" style="width:100%"><div class="tile" style="padding:11px"><div class="eyebrow">You hold</div><b class="num v" style="font-size:20px">${fmt(c)} × ${d}</b></div><div class="tile" style="padding:11px"><div class="eyebrow">Worth</div><b class="num v" style="font-size:20px">${mask(fmt(c * d) + ' ₽')}</b></div></div></div>`);
+    const body = el(`<div class="nbig"><img alt="${d} ₽" src="${noteSrc(d)}" data-big><div><b>${info.place}</b><small>${info.what}</small></div>
+      <div class="grid2" style="width:100%"><div class="tile" style="padding:11px"><div class="eyebrow">You hold</div><b class="num v" style="font-size:20px">${fmt(c)} × ${d}</b></div><div class="tile" style="padding:11px"><div class="eyebrow">Worth</div><b class="num v" style="font-size:20px">${mask(fmt(c * d) + ' ₽')}</b></div></div>
+      <div class="grid2" style="width:100%"><button class="btn" data-photo>${icon('camera')}<span>Use my photo</span></button><button class="btn" data-reset ${hasPhoto(d) ? '' : 'hidden'}>${icon('refresh')}<span>Drawn version</span></button></div>
+      <input type="file" accept="image/*" data-pf hidden></div>`);
+    const apply = () => { const src = noteSrc(d); $$(`[data-ni="${d}"]`).forEach(i => { i.src = src; }); $('[data-big]', body).src = src; $('[data-reset]', body).hidden = !hasPhoto(d); };
+    $('[data-photo]', body).addEventListener('click', () => $('[data-pf]', body).click());
+    $('[data-pf]', body).addEventListener('change', async ev => {
+      const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
+      try { const url = await photoToNote(f); if (!setPhoto(d, url)) return toast('Not enough storage for the photo'); apply(); toast(`${d} ₽ photo saved`); } catch (err) { toast('Could not read that photo'); }
+    });
+    $('[data-reset]', body).addEventListener('click', () => { setPhoto(d, null); apply(); });
     sheet({ title: `${fmt(d)} ₽`, body });
   });
   r.notes.addEventListener('input', e => {

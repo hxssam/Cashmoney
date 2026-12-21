@@ -90,7 +90,32 @@ export function noteSVG(d) {
 </svg>`;
 }
 
+// Personal photos: the user can replace any drawn note with a photo of the real note he holds (kept on this device only).
+const PKEY = 'hossam_note_photos';
+let photos = null;
+const loadPhotos = () => photos || (photos = (() => { try { return JSON.parse(localStorage.getItem(PKEY) || '{}'); } catch (e) { return {}; } })());
+export const hasPhoto = d => !!loadPhotos()[d];
+export function setPhoto(d, url) {
+  const p = loadPhotos(); if (url) p[d] = url; else delete p[d];
+  try { localStorage.setItem(PKEY, JSON.stringify(p)); return true; } catch (e) { return false; }
+}
+/** shrink + crop any photo to the 150x65 note ratio */
+export function photoToNote(file) {
+  return new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const W = 720, H = 312, c = document.createElement('canvas'); c.width = W; c.height = H;
+      const ratio = W / H, sr = img.width / img.height; let sw = img.width, sh = img.height, sx = 0, sy = 0;
+      if (sr > ratio) { sw = img.height * ratio; sx = (img.width - sw) / 2; } else { sh = img.width / ratio; sy = (img.height - sh) / 2; }
+      c.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, W, H); URL.revokeObjectURL(url);
+      res(c.toDataURL('image/jpeg', .84));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('bad image')); };
+    img.src = url;
+  });
+}
+
 /** data-URI for <img src> */
 export function noteSrc(d) {
-  return cache[d] || (cache[d] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(noteSVG(d)));
+  return loadPhotos()[d] || cache[d] || (cache[d] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(noteSVG(d)));
 }
