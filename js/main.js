@@ -1,5 +1,6 @@
 // Boot, router, bottom navigation. Screens other than Home are separate modules, loaded on demand and prefetched when idle.
-import { state, commit, onChange, storageOk, YEARS } from './core/store.js';
+import { state, commit, onChange, storageOk, YEARS, freshStart, replaceState } from './core/store.js';
+import { readMirror, askPersistent } from './core/safety.js';
 import { MONTHS, MK } from './core/data.js';
 import { cloud, cloudInit } from './core/cloud.js';
 import { icon } from './ui/icons.js';
@@ -103,6 +104,8 @@ const start = TABS.some(t => t[0] === state.ui.tab2) ? state.ui.tab2 : 'home';
   if (start === 'home') { cur = 'home'; navBtns[0].classList.add('on'); screens.home.el.classList.add('on'); screens.home.update(); screens.home.onShow(); requestAnimationFrame(() => { placeLens(true); enter(screens.home.el); }); }
   else { await go(start); placeLens(true); }
   initLock();
+  askPersistent();
+  if (freshStart) readMirror().then(m => { if (m) { replaceState(m, 'before-recover'); toast('Your data was recovered'); } }).catch(() => {});
   if (!storageOk) toast('Storage is blocked — changes will not be saved');
   // idle work: prefetch the other screens, then cloud + service worker
   const idle = (f, t) => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: t }) : setTimeout(f, 200));

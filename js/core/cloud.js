@@ -51,7 +51,7 @@ function applyIncoming(raw) {
     const incoming = JSON.parse(raw);
     if (JSON.stringify(incoming) === JSON.stringify(state)) return;
     lastPushed = raw;
-    replaceState(incoming);
+    replaceState(incoming, 'before-cloud');
     cloud.toast && cloud.toast('Synced from your other device');
   } catch (e) { /* ignore a corrupt snapshot */ }
 }

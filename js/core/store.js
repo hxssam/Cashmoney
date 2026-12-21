@@ -3,6 +3,7 @@
 import { MONTHS, MK, WD, RUB_DENOMS } from './data.js';
 import { parseNum, breakdownAmt } from './util.js';
 
+import { snap, dailySnap, mirror } from './safety.js';
 export const STORAGE_KEY = 'hossam_tg_promax_v1';
 export const DEFAULT_STATE = {
 profile: { name: 'Hossam', avatar: '', ringClass: 'ring-gold' },
@@ -113,8 +114,10 @@ export function weekdayOf(key, day) { const { year, mon } = splitKey(key); retur
 export const monthLabel = k => { const { year, mon } = splitKey(k); return `${mon} ${year}`; };
 
 // ---------- load ----------
+export let freshStart = false;
 (function load() {
   let savedRaw = {};
+  try { freshStart = !localStorage.getItem(STORAGE_KEY) && !localStorage.getItem('hossam_tg_pro_v1'); } catch (e) {}
   try { savedRaw = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem('hossam_tg_pro_v1') || '{}'); } catch (e) { savedRaw = {}; }
   state = Object.assign(structuredClone(DEFAULT_STATE), savedRaw);
   if (!state.profile) state.profile = { name: 'Hossam', avatar: '', ringClass: 'ring-gold' };
@@ -132,7 +135,7 @@ function notify() {
 }
 /** call after ANY mutation of `state` */
 export function commit() { scheduleSave(); notify(); }
-export function replaceState(next) { state = normalizeState(next); persist(); notify(); }
+export function replaceState(next, label) { snap(state, label || 'before-restore'); state = normalizeState(next); persist(); notify(); }
 
 // ---------- debounced persistence ----------
 let saveTimer = null;
@@ -143,7 +146,7 @@ export function scheduleSave() {
 export function flushSave() {
   if (hooks.beforeFlush) hooks.beforeFlush();
   if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
-  persist();
+  persist(); dailySnap(state); mirror(state);
   if (hooks.afterFlush) hooks.afterFlush();
 }
 window.addEventListener('pagehide', flushSave);
