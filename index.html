@@ -27,10 +27,10 @@ html{-webkit-overflow-scrolling:touch;-webkit-text-size-adjust:100%}
 .tg-doodle-pattern{display:none}
 
 /* ===== Liquid Glass ===== */
-.ios-card,.ios-dock{background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.016) 55%,rgba(255,255,255,.03));-webkit-backdrop-filter:blur(20px) saturate(140%);backdrop-filter:blur(20px) saturate(140%);box-shadow:0 16px 32px -18px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.10),inset 0 -1px 0 rgba(255,255,255,.03)}
+.ios-card,.ios-dock,.glass-drawer{background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.016) 55%,rgba(255,255,255,.03));-webkit-backdrop-filter:blur(20px) saturate(140%);backdrop-filter:blur(20px) saturate(140%);box-shadow:0 16px 32px -18px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.10),inset 0 -1px 0 rgba(255,255,255,.03)}
 .ios-card{border-radius:26px}
-.ios-card::before,.ios-dock::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.035) 45%,rgba(255,255,255,.10));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
-.ios-card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(120% 55% at 12% -8%,rgba(255,255,255,.06),transparent 60%)}
+.ios-card::before,.ios-dock::before,.glass-drawer::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.035) 45%,rgba(255,255,255,.10));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.ios-card::after,.glass-drawer::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(120% 55% at 12% -8%,rgba(255,255,255,.06),transparent 60%)}
 .ios-pill{background:rgba(255,255,255,.045);border:.5px solid rgba(255,255,255,.12);border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
 .ios-input{background:rgba(255,255,255,.07);border:.5px solid rgba(255,255,255,.13);border-radius:14px;color:#fff;-webkit-appearance:none;appearance:none;transition:border-color .3s var(--spring),background .3s,box-shadow .3s}
 .ios-input:focus{outline:none;border-color:var(--sage);background:rgba(255,255,255,.11);box-shadow:0 0 0 4px rgba(227,191,99,.20)}
@@ -93,17 +93,44 @@ body{font-variant-numeric:tabular-nums}
 .ring-purple{background:linear-gradient(135deg,#d9c7a0,#8a7445,#efdcae)}
 .ring-white{background:linear-gradient(135deg,#fdf6e3,#b9a06a)}
 
-/* Floating glass tab bar with sliding lens */
+/* Floating glass tab bar with sliding lens (legacy rules kept, harmless if unused) */
 .ios-dock{border-radius:9999px;margin-bottom:env(safe-area-inset-bottom,0px)}
 .chev-ico{transition:transform .35s var(--spring);transform-origin:center}
 .dock-indicator{position:absolute;top:6px;bottom:6px;left:0;width:0;border-radius:9999px;background:linear-gradient(180deg,rgba(247,231,184,.30),rgba(227,191,99,.16));border:.5px solid rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 18px -6px rgba(0,0,0,.7);transition:transform .6s var(--spring),width .6s var(--spring)}
 .ios-dock button{position:relative;z-index:1;transition:color .3s,transform .5s var(--bounce)}
 .dock-btn-active{color:var(--sage-hi)!important}
+
+/* ===== Glass Side Drawer (replaces the old bottom dock) ===== */
+body{padding-left:56px;padding-bottom:28px}
+.glass-drawer{position:fixed;left:0;top:0;bottom:0;z-index:40;width:56px;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 14px) 8px calc(env(safe-area-inset-bottom,0px) + 14px);overflow:hidden;transition:width .55s var(--spring);border-radius:0 24px 24px 0}
+.glass-drawer.expanded{width:min(78vw,300px)}
+.sd-toggle{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);right:-13px;width:26px;height:26px;border-radius:9999px;background:rgba(20,18,15,.92);border:1px solid rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;color:#f0d58c;box-shadow:0 4px 10px -2px rgba(0,0,0,.6);z-index:2}
+.sd-toggle svg{transition:transform .5s var(--spring)}
+.glass-drawer.expanded .sd-toggle svg{transform:rotate(180deg)}
+.sd-brand{display:flex;align-items:center;gap:10px;padding:30px 6px 16px;flex-shrink:0;min-width:0}
+.sd-brand img{width:28px;height:28px;object-fit:contain;flex-shrink:0;filter:drop-shadow(0 2px 8px rgba(227,191,99,.4))}
+.sd-brand-text{display:flex;flex-direction:column;flex:1;min-width:0;opacity:0;transition:opacity .2s}
+.glass-drawer.expanded .sd-brand-text{opacity:1;transition:opacity .35s .15s}
+.sd-section-lbl{font-size:10px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.35);padding:4px 10px 8px;white-space:nowrap;opacity:0;transition:opacity .2s;flex-shrink:0}
+.glass-drawer.expanded .sd-section-lbl{opacity:1;transition:opacity .3s .18s}
+.sd-item{display:flex;align-items:center;gap:14px;padding:11px 9px;border-radius:14px;overflow:hidden;color:rgba(255,255,255,.55);margin-bottom:2px;flex-shrink:0;width:100%;text-align:left}
+.sd-item .sd-icon{flex-shrink:0;display:flex}
+.sd-item .sd-label{opacity:0;transition:opacity .2s;font-size:13px;font-weight:700;white-space:nowrap}
+.glass-drawer.expanded .sd-item .sd-label{opacity:1;transition:opacity .35s .15s}
+.sd-item.dock-btn-active{background:rgba(255,255,255,.07)}
+.sd-spacer{flex:1;min-height:8px}
+.sd-profile{display:flex;align-items:center;gap:10px;padding:12px 7px 4px;border-top:1px solid rgba(255,255,255,.08);flex-shrink:0;min-width:0}
+.sd-profile img,.sd-avatar-wrap{width:26px;height:26px;border-radius:9999px;object-fit:cover;flex-shrink:0;overflow:hidden}
+.sd-profile-text{display:flex;flex-direction:column;flex:1;min-width:0;opacity:0;transition:opacity .2s}
+.sd-profile-text span,.sd-brand-text span{overflow:hidden;text-overflow:ellipsis}
+.glass-drawer.expanded .sd-profile-text{opacity:1;transition:opacity .35s .18s}
+#sdScrim{position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .4s;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+#sdScrim.show{opacity:1;pointer-events:auto}
 .no-scrollbar::-webkit-scrollbar{display:none}.no-scrollbar{-ms-overflow-style:none;scrollbar-width:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
 /* ---------- toast ---------- */
-#toastHost{position:fixed;left:0;right:0;bottom:calc(5.5rem + env(safe-area-inset-bottom,0px));z-index:70;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+#toastHost{position:fixed;left:56px;right:0;bottom:calc(1.5rem + env(safe-area-inset-bottom,0px));z-index:70;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
 .toast{pointer-events:auto;max-width:86vw;padding:10px 16px;border-radius:9999px;background:linear-gradient(160deg,rgba(227,191,99,.95),rgba(180,142,58,.95));color:#1a1206;font-weight:800;font-size:12px;box-shadow:0 10px 26px -8px rgba(0,0,0,.65);opacity:0;transform:translateY(8px) scale(.96);animation:toastIn .28s var(--spring) forwards,toastOut .3s ease forwards 2.1s}
 @keyframes toastIn{to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes toastOut{to{opacity:0;transform:translateY(-6px) scale(.97)}}
@@ -176,7 +203,7 @@ body{font-variant-numeric:tabular-nums}
 .bg-sky-500\/20{background-color:rgba(60,110,165,.2)!important}
 </style>
 </head>
-<body class="max-w-md mx-auto pb-32 iphone15-safe-top">
+<body class="max-w-md mx-auto iphone15-safe-top">
 
     <div class="tg-chat-bg"></div>
     
@@ -707,7 +734,31 @@ body{font-variant-numeric:tabular-nums}
 
     <!-- Floating Glass Tab Bar -->
     <div id="toastHost"></div>
-    <nav id="dock" class="fixed bottom-4 left-4 right-4 z-40 max-w-md mx-auto ios-dock p-1.5 grid grid-cols-4 gap-1 text-center"><span id="dockIndicator" class="dock-indicator"></span><button onclick="switchTab('cash')" id="nav-cash" class="ios-press py-2 rounded-full text-[10px] font-bold flex flex-col items-center gap-0.5 dock-btn-active"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h15a3 3 0 013 3v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/><path d="M3 7l12-3v3"/><circle cx="16.5" cy="14" r="1.2"/></svg><span>Cash & FX</span></button><button onclick="switchTab('goal')" id="nav-goal" class="ios-press py-2 rounded-full text-[10px] font-bold flex flex-col items-center gap-0.5 text-white/60"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/><path d="M12 4V2M12 22v-2M4 12H2M22 12h-2"/></svg><span>Goal</span></button><button onclick="switchTab('shift')" id="nav-shift" class="ios-press py-2 rounded-full text-[10px] font-bold flex flex-col items-center gap-0.5 text-white/60"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Shift Time</span></button><button onclick="switchTab('sheet')" id="nav-sheet" class="ios-press py-2 rounded-full text-[10px] font-bold flex flex-col items-center gap-0.5 text-white/60"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Payroll</span></button></nav>
+    <div id="sdScrim" onclick="toggleDrawer(false)"></div>
+    <nav id="sideDrawer" class="glass-drawer collapsed">
+        <button onclick="toggleDrawer()" id="sdToggle" class="sd-toggle" aria-label="Menu"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+        <div class="sd-brand">
+            <img id="sdBrandLogo" src="" alt="">
+            <div class="sd-brand-text">
+                <span class="text-xs font-extrabold text-white whitespace-nowrap">Hossam Pro</span>
+                <span class="text-[9px] text-white/40 whitespace-nowrap">Gold Edition</span>
+            </div>
+        </div>
+        <div class="sd-section-lbl">Menu</div>
+        <button onclick="switchTab('cash')" id="nav-cash" class="ios-press sd-item dock-btn-active"><span class="sd-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h15a3 3 0 013 3v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/><path d="M3 7l12-3v3"/><circle cx="16.5" cy="14" r="1.2"/></svg></span><span class="sd-label">Cash & FX</span></button>
+        <button onclick="switchTab('goal')" id="nav-goal" class="ios-press sd-item text-white/60"><span class="sd-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/><path d="M12 4V2M12 22v-2M4 12H2M22 12h-2"/></svg></span><span class="sd-label">Goal</span></button>
+        <button onclick="switchTab('shift')" id="nav-shift" class="ios-press sd-item text-white/60"><span class="sd-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="sd-label">Shift Time</span></button>
+        <button onclick="switchTab('sheet')" id="nav-sheet" class="ios-press sd-item text-white/60"><span class="sd-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span class="sd-label">Payroll</span></button>
+        <div class="sd-spacer"></div>
+        <div class="sd-profile">
+            <img id="sdProfileImg" src="" class="hidden" alt="">
+            <div id="sdProfileFallback" class="sd-avatar-wrap"><img src="" alt=""></div>
+            <div class="sd-profile-text">
+                <span class="text-xs font-bold text-white whitespace-nowrap" id="sdProfileName">Hossam</span>
+                <span class="text-[9px] text-white/40 whitespace-nowrap">Tap Cash &amp; FX for privacy</span>
+            </div>
+        </div>
+    </nav>
 
     <script>
         const RUB_DENOMS = [5000, 2000, 1000, 500, 200, 100, 50];
@@ -1100,6 +1151,22 @@ body{font-variant-numeric:tabular-nums}
                 pImg.classList.add('hidden'); lImg.classList.add('hidden');
                 pFall.classList.remove('hidden'); lFall.classList.remove('hidden');
             }
+            const logoImg = document.querySelector('#profileAvatarFallback img');
+            const sdBrand = document.getElementById('sdBrandLogo');
+            if (logoImg && sdBrand) sdBrand.src = logoImg.src;
+            const sdImg = document.getElementById('sdProfileImg');
+            const sdFall = document.querySelector('#sdProfileFallback img');
+            if (sdImg && sdFall) {
+                if (hasAvatar) {
+                    sdImg.src = state.profile.avatar;
+                    sdImg.classList.remove('hidden');
+                    document.getElementById('sdProfileFallback').classList.add('hidden');
+                } else {
+                    sdImg.classList.add('hidden');
+                    document.getElementById('sdProfileFallback').classList.remove('hidden');
+                    if (logoImg) sdFall.src = logoImg.src;
+                }
+            }
             applyProfileName(true);
         }
 
@@ -1313,6 +1380,15 @@ body{font-variant-numeric:tabular-nums}
             ind.style.transform = `translateX(${act.offsetLeft}px)`;
         }
         window.addEventListener('resize', moveDockIndicator);
+        function toggleDrawer(force) {
+            const d = document.getElementById('sideDrawer');
+            const scrim = document.getElementById('sdScrim');
+            if (!d || !scrim) return;
+            const expand = typeof force === 'boolean' ? force : d.classList.contains('collapsed');
+            d.classList.toggle('collapsed', !expand);
+            d.classList.toggle('expanded', expand);
+            scrim.classList.toggle('show', expand);
+        }
         function switchTab(tab, instant) {
             ['cash', 'goal', 'shift', 'sheet'].forEach(t => {
                 const view = document.getElementById(`tab-${t}`);
@@ -1334,6 +1410,7 @@ body{font-variant-numeric:tabular-nums}
             if (tab === 'goal') renderGoal();
             if (!instant) window.scrollTo({ top: 0, behavior: 'smooth' });
             moveDockIndicator();
+            toggleDrawer(false);
         }
 
         function calcMonthStats(mKey) {
