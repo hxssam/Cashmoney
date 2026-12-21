@@ -1,6 +1,7 @@
 // Cloud sync (Firebase) — same project + same Firestore document format as the legacy app, so both stay in sync.
 // The 520 KB Firebase SDK is loaded lazily, only when it can matter (after first paint, and only if an account exists or the user opens sign-in).
 import { state, replaceState, flushSave, setHooks } from './store.js';
+import { exportPhotos, mergePhotos, onLocalPhotoChange } from './photos.js';
 
 const FIREBASE_CONFIG = {
   apiKey: 'AIzaSyD-Ay_Gq_KsMIgIC3b-BEQN0ogfg-Dh_mo', authDomain: 'hossammoney-c2f28.firebaseapp.com', projectId: 'hossammoney-c2f28',
@@ -42,9 +43,16 @@ export function cloudPush() {
   const json = JSON.stringify(state);
   if (json === lastPushed) return;
   lastPushed = json;
-  firebase.firestore().collection('hossamProUsers').doc(cloudUid).set({ state: json, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }).catch(() => {});
+  firebase.firestore().collection('hossamProUsers').doc(cloudUid).set({ state: json, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true }).catch(() => {});
 }
 setHooks({ afterFlush: cloudPush });
+export function pushPhotos() {
+  if (!cloudUid || !cloudReady || !window.firebase) return;
+  const ph = exportPhotos(); if (!Object.keys(ph).length) return;
+  firebase.firestore().collection('hossamProUsers').doc(cloudUid).set({ photos: ph, photosAt: Date.now() }, { merge: true }).catch(() => {});
+}
+onLocalPhotoChange(pushPhotos);
+const syncPhotos = data => { try { const r = mergePhotos(data && data.photos); if (r.push) pushPhotos(); } catch (e) {} };
 
 function applyIncoming(raw) {
   try {
@@ -67,9 +75,9 @@ function startListening(uid) {
   if (cloudUnsub) cloudUnsub();
   const docRef = firebase.firestore().collection('hossamProUsers').doc(uid);
   cloudUnsub = docRef.onSnapshot(async snap => {
-    if (!snap.exists) { cloudReady = true; flag(LINK_KEY, '1'); cloudPush(); return; } // first device: seed the cloud with local data
+    if (!snap.exists) { cloudReady = true; flag(LINK_KEY, '1'); cloudPush(); syncPhotos(null); return; } // first device: seed the cloud with local data
     const data = snap.data();
-    if (!data || typeof data.state !== 'string') { cloudReady = true; flag(LINK_KEY, '1'); cloudPush(); return; }
+    if (!data || typeof data.state !== 'string') { cloudReady = true; flag(LINK_KEY, '1'); cloudPush(); syncPhotos(data); return; }
     // First time this device meets this cloud copy and they differ: never overwrite silently — ask.
     if (!getFlag(LINK_KEY) && !sameState(data.state)) {
       if (asking) return; asking = true; cloud.pending = true; emit();
@@ -79,12 +87,12 @@ function startListening(uid) {
         if (cloud.onConflict) choice = await cloud.onConflict({ local: summarize(state), remote: summarize(JSON.parse(data.state)), at });
       } catch (e) { choice = null; }
       asking = false;
-      if (choice === 'cloud') { flag(LINK_KEY, '1'); cloudReady = true; cloud.pending = false; applyIncoming(data.state); }
-      else if (choice === 'local') { flag(LINK_KEY, '1'); cloudReady = true; cloud.pending = false; lastPushed = ''; cloudPush(); cloud.toast && cloud.toast('This device is now the master copy'); }
+      if (choice === 'cloud') { flag(LINK_KEY, '1'); cloudReady = true; cloud.pending = false; applyIncoming(data.state); syncPhotos(data); }
+      else if (choice === 'local') { flag(LINK_KEY, '1'); cloudReady = true; cloud.pending = false; lastPushed = ''; cloudPush(); syncPhotos(data); cloud.toast && cloud.toast('This device is now the master copy'); }
       emit(); return;
     }
     flag(LINK_KEY, '1'); cloudReady = true; cloud.pending = false;
-    applyIncoming(data.state);
+    applyIncoming(data.state); syncPhotos(data);
   }, () => {});
 }
 

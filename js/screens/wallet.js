@@ -58,6 +58,7 @@ export default function create(ctx) {
       <div class="stepper"><button type="button" data-s="-1" aria-label="Minus">−</button><input class="in c num" inputmode="numeric" data-in="${d}"><button type="button" class="p" data-s="1" aria-label="Plus">+</button></div>
       <div class="nsub v num" data-sub="${d}"></div></div>`).join('');
   // warm the image cache while the phone is idle so the first visit paints instantly
+  if (!window.__nph) { window.__nph = 1; addEventListener('notephotos', () => $$('[data-ni]').forEach(i => { i.src = noteSrc(i.dataset.ni); })); }
   RUB_DENOMS.forEach(d => { const im = new Image(); im.src = noteSrc(d); im.decode && im.decode().catch(() => {}); });
   $$('[data-s]', r.notes).forEach(b => {
     const d = +b.closest('[data-d]').dataset.d, dlt = +b.dataset.s;
