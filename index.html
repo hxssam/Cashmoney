@@ -45,6 +45,9 @@ html{-webkit-overflow-scrolling:touch;-webkit-text-size-adjust:100%}
 .hero-card::before{opacity:1!important}
 .stat-ico{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin:0 auto 4px;color:#f0d58c;opacity:.85}
 .stat-ico svg{width:13px;height:13px}
+/* proportion bar under the hero number — rubles / currencies / upcoming at a glance, not just text */
+.proj-bar{display:flex;gap:3px;height:7px;border-radius:9999px;overflow:hidden;background:rgba(255,255,255,.06)}
+.proj-seg{height:100%;min-width:0;border-radius:9999px;transition:width .8s var(--spring)}
 .ios-card::before,.ios-dock::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
   background:linear-gradient(140deg,rgba(255,255,255,.68),rgba(255,255,255,.04) 24%,rgba(227,191,99,.42) 58%,rgba(207,222,230,.3) 78%,rgba(255,255,255,.5));
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.85}
@@ -428,6 +431,7 @@ body{font-variant-numeric:tabular-nums}
                     <div class="text-[11px] uppercase tracking-[0.22em] text-white/50 font-bold">Projected total</div>
                     <div id="heroProj" class="text-5xl font-extrabold tracking-tight mt-1 bg-gradient-to-r from-emerald-300 to-sky-300 bg-clip-text text-transparent">0 ₽</div>
                     <div id="heroEq" class="text-xs text-white/45 mt-1.5 min-h-[16px]"></div>
+                    <div class="proj-bar mt-3"><div id="projBarRub" class="proj-seg" style="background:linear-gradient(90deg,#fdf3d9,#e3bf63)"></div><div id="projBarFx" class="proj-seg" style="background:linear-gradient(90deg,#9fc9e0,#5b8fc9)"></div><div id="projBarUp" class="proj-seg" style="background:linear-gradient(90deg,#a8e0bd,#3fae6e)"></div></div>
                 </div>
                 <div class="grid grid-cols-3 gap-2 text-center">
                     <div class="ios-pill p-2.5"><div class="stat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/></svg></div><div class="text-[10px] text-white/55 tracking-wide uppercase">Rubles</div><div id="sumRub" class="text-sm font-extrabold mt-0.5 truncate">0 ₽</div></div>
@@ -2180,6 +2184,12 @@ body{font-variant-numeric:tabular-nums}
             const hp = document.getElementById('heroProj'); hp.textContent = R(proj);
             hp.className = 'font-extrabold tracking-tight mt-1 bg-gradient-to-r from-emerald-300 to-sky-300 bg-clip-text text-transparent ' + (hp.textContent.length > 11 ? 'text-4xl' : 'text-5xl');
             set('heroEq', hid ? '' : `≈ $${fmt(u, 0)} · ${fmt(u * usdEgp, 0)} EGP`);
+            (function () {
+                const parts = Math.max(rub, 0) + Math.max(fx, 0) + Math.max(up, 0);
+                const pct = v => parts > 0 ? Math.max(0, v) / parts * 100 : 0;
+                const br = document.getElementById('projBarRub'), bf = document.getElementById('projBarFx'), bu = document.getElementById('projBarUp');
+                if (br) br.style.width = pct(rub) + '%'; if (bf) bf.style.width = pct(fx) + '%'; if (bu) bu.style.width = pct(up) + '%';
+            })();
             set('sumRub', R(rub)); set('sumFx', R(fx)); set('sumUp', R(up)); set('sumNow', R(now));
             set('bdCash', R(cash)); set('bdBank', R(bank)); set('bdPlus', R(plus));
             set('bdGoal', goalPot ? R(goalPot) : '—'); set('bdLoans', loansOut ? '− ' + R(loansOut) : '—');
