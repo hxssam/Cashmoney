@@ -1,5 +1,5 @@
 // Hossam Pro 2 service worker. Bump V on every release: the new worker precaches fresh copies, then takes over.
-const V = 'hossam-pro2-v6';
+const V = 'hossam-pro2-v7';
 const SHELL = ['./', 'index.html', 'css/app.css', 'vendor/motion.js',
   'js/main.js', 'js/core/data.js', 'js/core/util.js', 'js/core/store.js', 'js/core/calc.js', 'js/core/fx.js', 'js/core/cloud.js', 'js/core/security.js', 'js/core/currencies.js',
   'js/ui/icons.js', 'js/ui/kit.js', 'js/ui/common.js', 'js/ui/settings.js', 'js/ui/lock.js', 'js/ui/theme.js', 'js/ui/banknotes.js', 'js/ui/transfer.js', 'js/ui/welcome.js', 'js/core/safety.js',

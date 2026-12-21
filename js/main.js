@@ -111,7 +111,7 @@ const start = TABS.some(t => t[0] === state.ui.tab2) ? state.ui.tab2 : 'home';
   const idle = (f, t) => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: t }) : setTimeout(f, 200));
   idle(() => { Object.keys(loaders).forEach(k => ensure(k).catch(() => {})); }, 350);
   setTimeout(() => idle(() => cloudInit(), 3000), 1800);
-  setTimeout(() => import('./ui/welcome.js').then(m => m.welcomeIfNeeded()).catch(() => {}), 5200);
+  setTimeout(() => import('./ui/welcome.js').then(m => { m.welcomeIfNeeded(); setTimeout(m.welcomeIfNeeded, 5000); }).catch(() => {}), 5200);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => placeLens(true));
 })();
 
