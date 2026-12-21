@@ -1,31 +1,30 @@
-/* Hossam Pro service worker: works offline after the first visit */
-const V = 'hossam-pro-gold-v11';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
-  'fonts/Inter-400.woff2', 'fonts/Inter-500.woff2', 'fonts/Inter-600.woff2', 'fonts/Inter-700.woff2', 'fonts/Inter-800.woff2'];
-const LIVE_API = /@fawazahmed0|open\.er-api\.com|exchangerate-api\.com/;      // exchange rates always go to the network
-const STATIC_CDN = /^(cdn\.tailwindcss\.com|fonts\.googleapis\.com|fonts\.gstatic\.com)$/;
-
+// Hossam Pro 2 service worker. Bump V on every release: the new worker precaches fresh copies, then takes over.
+const V = 'hossam-pro2-v1';
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'css/app.css', 'vendor/motion.js',
+  'js/main.js', 'js/core/data.js', 'js/core/util.js', 'js/core/store.js', 'js/core/calc.js', 'js/core/fx.js', 'js/core/cloud.js', 'js/core/security.js', 'js/core/currencies.js',
+  'js/ui/icons.js', 'js/ui/kit.js', 'js/ui/common.js', 'js/ui/settings.js', 'js/ui/lock.js',
+  'js/screens/home.js', 'js/screens/wallet.js', 'js/screens/work.js', 'js/screens/goals.js',
+  'fonts/manrope-latin-wght-normal.woff2', 'fonts/manrope-latin-ext-wght-normal.woff2', 'fonts/manrope-cyrillic-wght-normal.woff2',
+  'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(V).then(c => Promise.all(SHELL.map(u => fetch(new Request(u, { cache: 'reload' })).then(r => r.ok && c.put(u, r)).catch(() => {})))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && (k.startsWith('hossam-pro2-') || k.startsWith('hossam-pro-gold'))).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
-  const r = e.request;
-  if (r.method !== 'GET' || LIVE_API.test(r.url)) return;
-  const u = new URL(r.url);
-  const isShellDoc = r.mode === 'navigate' || u.pathname.endsWith('index.html');
-  if (u.origin === location.origin && isShellDoc) {         // the app page itself: force a real network round-trip (no-store — GitHub Pages' own HTTP cache can otherwise hand back an old copy), so a new version shows the moment you open it
-    e.respondWith(fetch(r, { cache: 'no-store' }).then(res => { if (res.ok) { const cp = res.clone(); caches.open(V).then(c => c.put(r, cp)); } return res; })
-                          .catch(() => caches.match(r, { ignoreSearch: true }).then(hit => hit || caches.match('index.html'))));
-  } else if (u.origin === location.origin) {                // other app files: instant from cache, refreshed in background
-    e.respondWith(caches.match(r, { ignoreSearch: true }).then(hit => {
-      const net = fetch(r).then(res => { if (res.ok) { const cp = res.clone(); caches.open(V).then(c => c.put(r, cp)); } return res; })
-                          .catch(() => hit || caches.match('index.html'));
-      return hit || net;
-    }));
-  } else if (STATIC_CDN.test(u.host)) {                     // Tailwind + fonts: cached after first load
-    e.respondWith(caches.match(r).then(hit => hit || fetch(r).then(res => { const cp = res.clone(); caches.open(V).then(c => c.put(r, cp)); return res; })));
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== location.origin) return; // live FX APIs & anything cross-origin go straight to the network
+  if (req.mode === 'navigate') {
+    e.respondWith(fetch(req, { cache: 'no-store' }).catch(() => caches.match('index.html')));
+    return;
   }
+  // stale-while-revalidate for the app's own files
+  e.respondWith(caches.open(V).then(async c => {
+    const hit = await c.match(req, { ignoreSearch: true });
+    const net = fetch(req).then(r => { if (r.ok) c.put(req, r.clone()); return r; }).catch(() => hit);
+    return hit || net;
+  }));
 });
