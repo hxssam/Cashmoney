@@ -135,18 +135,21 @@ function notify() {
 }
 /** call after ANY mutation of `state` */
 export function commit() { scheduleSave(); notify(); }
-export function replaceState(next, label) { snap(state, label || 'before-restore'); state = normalizeState(next); persist(); notify(); }
+export function replaceState(next, label) { snap(state, label || 'before-restore'); state = normalizeState(next); persist(); notify(); if (label !== 'before-cloud') scheduleSave(); }
 
 // ---------- debounced persistence ----------
-let saveTimer = null;
+let saveTimer = null, dirty = false;
 export function scheduleSave() {
+dirty = true;
   if (saveTimer) clearTimeout(saveTimer);
   saveTimer = setTimeout(flushSave, 100);
 }
 export function flushSave() {
   if (hooks.beforeFlush) hooks.beforeFlush();
   if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
-  persist(); dailySnap(state); mirror(state);
+  if (!dirty) return; // an untouched (possibly old) tab never writes over newer data
+dirty = false;
+persist(); dailySnap(state); mirror(state);
   if (hooks.afterFlush) hooks.afterFlush();
 }
 window.addEventListener('pagehide', flushSave);

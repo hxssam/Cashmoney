@@ -1,5 +1,5 @@
 // Boot, router, bottom navigation. Screens other than Home are separate modules, loaded on demand and prefetched when idle.
-import { state, commit, onChange, storageOk, YEARS, freshStart, replaceState } from './core/store.js';
+import { state, commit, onChange, storageOk, YEARS, freshStart, replaceState, scheduleSave } from './core/store.js';
 import { readMirror, askPersistent } from './core/safety.js';
 import { MONTHS, MK } from './core/data.js';
 import { cloud, cloudInit } from './core/cloud.js';
@@ -28,7 +28,7 @@ cloud.toast = toast;
 cloud.onConflict = ({ local, remote, at }) => new Promise(res => {
   const line = v => `Cash ${fmt(v.cash)} ₽ · Bank ${fmt(v.bank)} ₽${v.plus ? ` · Extra ${fmt(v.plus)} ₽` : ''}<br>${v.shifts} shift${v.shifts === 1 ? '' : 's'} logged · ${v.loans} loan${v.loans === 1 ? '' : 's'}`;
   const when = at ? ` · saved ${at.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} ${at.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}` : '';
-  const body = el(`<div style="display:grid;gap:12px"><p style="color:var(--ink2);font-size:14px;line-height:1.5">Safari and the Home Screen app keep separate data. Two different copies were found — choose the one to keep. The other one is replaced.</p>
+  const body = el(`<div style="display:grid;gap:12px"><p style="color:var(--ink2);font-size:14px;line-height:1.5">This phone and your cloud account have different numbers. Choose the one to keep.</p>
     <button class="glass sm pad" data-c="cloud" style="text-align:left;display:grid;gap:4px"><b style="font-size:15px">Cloud copy${when}</b><small style="color:var(--ink2);font-size:12.5px;line-height:1.45;font-weight:600">${line(remote)}</small></button>
     <button class="glass sm pad" data-c="local" style="text-align:left;display:grid;gap:4px"><b style="font-size:15px">This device</b><small style="color:var(--ink2);font-size:12.5px;line-height:1.45;font-weight:600">${line(local)}</small></button></div>`);
   let done = false;
@@ -84,7 +84,7 @@ async function go(name) {
   next.update(); next.onShow && next.onShow();
   scrollTo(0, 0);
   enter(next.el);
-  state.ui.tab2 = name;
+  state.ui.tab2 = name; scheduleSave();
 }
 onChange(() => {
   if (screens[cur]) screens[cur].update();
@@ -120,6 +120,7 @@ if ('serviceWorker' in navigator && window.isSecureContext) {
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloading) return; reloading = true; location.reload(); });
   addEventListener('load', () => {
     navigator.serviceWorker.register('sw.js').then(reg => {
+      if (!reg) return;
       const check = () => reg.update().catch(() => {});
       document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
       addEventListener('pageshow', check); addEventListener('focus', check); setInterval(check, 4 * 60 * 1000);

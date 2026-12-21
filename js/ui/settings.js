@@ -7,7 +7,6 @@ import { icon } from './icons.js';
 import { $, $$, el, sheet, toast, anim, segmented } from './kit.js';
 import { avatarHtml, confirmBox } from './common.js';
 import { getPref, setPref } from './theme.js';
-import { copyData, pasteSheet } from './transfer.js';
 import { readSnaps } from '../core/safety.js';
 
 const RINGS = [['ring-gold', '#ffd29a'], ['ring-emerald', '#7cf5d2'], ['ring-cyan', '#6bf0ff'], ['ring-purple', '#b48cff'], ['ring-white', '#f3f5fb']];
@@ -44,14 +43,12 @@ export function openSettings(ctx) {
     <div class="rlist">
       <button class="setrow" data-export><span class="ico">${icon('down')}</span><div><b>Export backup</b><small>Download everything as a file</small></div>${icon('chevr')}</button>
       <button class="setrow" data-import><span class="ico">${icon('up')}</span><div><b>Import backup</b><small>Restore from a backup file</small></div>${icon('chevr')}</button>
-      <button class="setrow" data-tcopy><span class="ico">${icon('down')}</span><div><b>Copy data</b><small>Move data between Safari and the Home-Screen app</small></div>${icon('chevr')}</button>
-      <button class="setrow" data-tpaste><span class="ico">${icon('up')}</span><div><b>Paste data</b><small>Restore data copied from the other copy</small></div>${icon('chevr')}</button>
       <button class="setrow" data-snaps><span class="ico">${icon('up')}</span><div><b>Previous versions</b><small>Undo a restore or sync, saved automatically</small></div>${icon('chevr')}</button>
       <button class="setrow" data-refresh><span class="ico">${icon('refresh')}</span><div><b>Refresh app files</b><small>Fix a stuck or outdated version</small></div>${icon('chevr')}</button>
       <button class="setrow" data-reset><span class="ico" style="color:var(--rose)">${icon('trash')}</span><div><b style="color:var(--rose)">Reset everything</b><small>Back to the original numbers</small></div>${icon('chevr')}</button>
       <input type="file" accept="application/json,.json" data-ifile hidden>
     </div>
-    <div class="hrs" style="text-align:center;padding:4px 0 8px">Hossam Pro 2.7 · Liquid Glass</div>
+    <div class="hrs" style="text-align:center;padding:4px 0 8px">Hossam Pro 3.0 · Liquid Glass</div>
   </div>`);
   const $b = s => $(s, body);
   const sh = sheet({ title: 'Settings', body, full: true });
@@ -100,9 +97,9 @@ export function openSettings(ctx) {
   const drawCloud = () => {
     $b('[data-cloud-s]').textContent = cloud.status === 'on' ? 'On' : 'Off';
     if (cloud.status === 'on') {
-      cbox.innerHTML = `<div style="display:flex;align-items:center;gap:12px"><span class="ico setrow" style="padding:0;width:36px;height:36px;display:grid;place-items:center;border:0;color:var(--a1)">${icon('cloud')}</span><div style="min-width:0"><b class="v" style="display:block">Synced</b><small class="v" style="display:block;color:var(--ink3)">${esc(cloud.user || '')}</small></div></div><button class="btn block" data-so>${icon('logout')}Sign out</button>`;
+      cbox.innerHTML = `<div style="display:flex;align-items:center;gap:12px"><span class="ico setrow" style="padding:0;width:36px;height:36px;display:grid;place-items:center;border:0;color:var(--a1)">${icon('cloud')}</span><div style="min-width:0"><b class="v" style="display:block">${cloud.error ? 'Sync problem: ' + esc(cloud.error) : 'Synced'}</b><small class="v" style="display:block;color:var(--ink3)">${esc(cloud.user || '')}</small></div></div><button class="btn block" data-so>${icon('logout')}Sign out</button>`;
     } else {
-      cbox.innerHTML = `<div class="hrs" style="line-height:1.5">Keep Safari and your Home Screen app in sync across devices.</div>
+      cbox.innerHTML = `<div class="hrs" style="line-height:1.5">Your numbers, saved in your account and the same everywhere.</div>
         <label class="fld"><span>Email</span><input class="in" type="email" data-em autocomplete="email" autocapitalize="off"></label>
         <label class="fld"><span>Password</span><input class="in" type="password" data-pw autocomplete="current-password"></label>
         <div class="hint" data-cs style="color:var(--rose)"></div>
@@ -134,8 +131,6 @@ export function openSettings(ctx) {
     const sh2 = sheet({ title: 'Previous versions', body });
     body.addEventListener('click', e => { const b = e.target.closest('[data-sn]'); if (!b) return; replaceState(list[+b.dataset.sn].s, 'before-undo'); toast('Version restored'); sh2.close(); refresh(); draw(); });
   });
-  $b('[data-tcopy]').addEventListener('click', copyData);
-  $b('[data-tpaste]').addEventListener('click', () => pasteSheet());
   $b('[data-import]').addEventListener('click', () => $b('[data-ifile]').click());
   $b('[data-ifile]').addEventListener('change', e => {
     const f = e.target.files[0]; if (!f) return;
