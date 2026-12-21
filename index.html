@@ -40,6 +40,11 @@ html{-webkit-overflow-scrolling:touch;-webkit-text-size-adjust:100%}
   -webkit-backdrop-filter:blur(28px) saturate(170%);backdrop-filter:blur(28px) saturate(170%);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -1px 0 rgba(0,0,0,.32),0 1px 0 rgba(227,191,99,.1),0 24px 50px -22px rgba(0,0,0,.8),0 3px 10px -4px rgba(0,0,0,.55)}
 .ios-card{border-radius:30px 30px 30px 10px}
+/* hero card: a warm lit surface — the one card on each screen that must read as unmistakably different, not another dark panel */
+.hero-card{background:radial-gradient(135% 160% at 28% -15%,rgba(253,243,217,.3),transparent 52%),radial-gradient(100% 90% at 100% 110%,rgba(227,191,99,.18),transparent 60%),linear-gradient(170deg,rgba(255,255,255,.08),rgba(0,0,0,.08) 40%,rgba(10,8,5,.78) 100%)!important;border-color:rgba(247,231,184,.3)}
+.hero-card::before{opacity:1!important}
+.stat-ico{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin:0 auto 4px;color:#f0d58c;opacity:.85}
+.stat-ico svg{width:13px;height:13px}
 .ios-card::before,.ios-dock::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
   background:linear-gradient(140deg,rgba(255,255,255,.68),rgba(255,255,255,.04) 24%,rgba(227,191,99,.42) 58%,rgba(207,222,230,.3) 78%,rgba(255,255,255,.5));
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.85}
@@ -419,16 +424,16 @@ body{font-variant-numeric:tabular-nums}
 
         <!-- ==================== TAB 1: CASH & CURRENCIES ==================== -->
         <div id="tab-cash" class="space-y-4 tab-view-animate">
-            <section class="ios-card p-5 space-y-4">
+            <section class="ios-card hero-card p-5 space-y-4">
                 <div class="text-center">
                     <div class="text-[11px] uppercase tracking-[0.22em] text-white/50 font-bold">Projected total</div>
                     <div id="heroProj" class="text-5xl font-extrabold tracking-tight mt-1 bg-gradient-to-r from-emerald-300 to-sky-300 bg-clip-text text-transparent">0 ₽</div>
                     <div id="heroEq" class="text-xs text-white/45 mt-1.5 min-h-[16px]"></div>
                 </div>
                 <div class="grid grid-cols-3 gap-2 text-center">
-                    <div class="ios-pill p-2.5"><div class="text-[10px] text-white/55 tracking-wide uppercase">Rubles</div><div id="sumRub" class="text-sm font-extrabold mt-0.5 truncate">0 ₽</div></div>
-                    <div class="ios-pill p-2.5"><div class="text-[10px] text-white/55 tracking-wide uppercase">Currencies</div><div id="sumFx" class="text-sm font-extrabold mt-0.5 truncate text-sky-300">0 ₽</div></div>
-                    <div class="ios-pill p-2.5"><div class="text-[10px] text-white/55 tracking-wide uppercase">Upcoming</div><div id="sumUp" class="text-sm font-extrabold mt-0.5 truncate text-emerald-400">0 ₽</div></div>
+                    <div class="ios-pill p-2.5"><div class="stat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/></svg></div><div class="text-[10px] text-white/55 tracking-wide uppercase">Rubles</div><div id="sumRub" class="text-sm font-extrabold mt-0.5 truncate">0 ₽</div></div>
+                    <div class="ios-pill p-2.5"><div class="stat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg></div><div class="text-[10px] text-white/55 tracking-wide uppercase">Currencies</div><div id="sumFx" class="text-sm font-extrabold mt-0.5 truncate text-sky-300">0 ₽</div></div>
+                    <div class="ios-pill p-2.5"><div class="stat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div class="text-[10px] text-white/55 tracking-wide uppercase">Upcoming</div><div id="sumUp" class="text-sm font-extrabold mt-0.5 truncate text-emerald-400">0 ₽</div></div>
                 </div>
                 <div class="flex items-center justify-between px-1">
                     <span class="text-xs text-white/55">Total now (rubles + currencies)</span>
@@ -541,7 +546,7 @@ body{font-variant-numeric:tabular-nums}
 
         <!-- ==================== TAB 2: SHIFT TIME CALCULATOR ==================== -->
         <div id="tab-shift" class="space-y-4 hidden tab-view-animate">
-            <section class="ios-card p-4 space-y-4">
+            <section class="ios-card hero-card p-4 space-y-4">
                 <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
                     <div>
                         <h2 class="text-base font-bold text-white flex items-center gap-2"><span class="sec-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>Shift Time Calculator</h2>
@@ -611,7 +616,7 @@ body{font-variant-numeric:tabular-nums}
             <div id="yearPills" class="flex overflow-x-auto gap-2 pb-1 no-scrollbar"></div>
             <div class="flex items-center gap-2"><button onclick="togglePinMonth()" aria-label="Pin month" class="pin-month-btn ios-press shrink-0 h-9 px-3 flex items-center gap-1 text-[11px] font-bold ios-pill" style="border-radius:9999px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6l-1 5 3 3v1.5H7V12l3-3-1-5z"/><path d="M12 13.5V20"/></svg><span>Pin</span></button><div class="flex overflow-x-auto gap-2 pb-1 no-scrollbar flex-1" id="monthPills"></div></div>
 
-            <section class="ios-card p-4 space-y-3.5">
+            <section class="ios-card hero-card p-4 space-y-3.5">
                 <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
                     <div>
                         <h2 class="text-base font-bold text-white" id="sheetMonthTitle">Oct Payroll</h2>
@@ -713,7 +718,7 @@ body{font-variant-numeric:tabular-nums}
 
         <!-- ==================== TAB: DREAM GOAL ==================== -->
         <div id="tab-goal" class="space-y-4 hidden tab-view-animate">
-            <section class="ios-card p-5 space-y-4">
+            <section class="ios-card hero-card p-5 space-y-4">
                 <div class="text-center">
                     <div class="text-[11px] uppercase tracking-[0.22em] text-white/50 font-bold">Dream Plan</div>
                     <input id="goalTitle" type="text" dir="auto" maxlength="28" placeholder="My dream" oninput="setGoalTitle(this.value)"
@@ -725,9 +730,9 @@ body{font-variant-numeric:tabular-nums}
                     <div id="goalBar" class="h-full rounded-full" style="width:0%;background:linear-gradient(90deg,#a9832f,#e3bf63,#f7e7b8);transition:width .7s var(--spring)"></div>
                 </div>
                 <div class="grid grid-cols-3 gap-2 text-center">
-                    <div class="ios-pill p-2.5"><div class="text-[10px] text-white/55">Left</div><div id="goalLeft" class="text-sm font-extrabold mt-0.5 truncate">0 ₽</div></div>
-                    <div class="ios-pill p-2.5"><div class="text-[10px] text-white/55">Steps done</div><div id="goalSteps" class="text-sm font-extrabold mt-0.5 text-amber-300">0 / 0</div></div>
-                    <div class="ios-pill p-2.5"><div class="text-[10px] text-white/55">Per month</div><div id="goalPace" class="text-sm font-extrabold mt-0.5 truncate text-amber-200">—</div></div>
+                    <div class="ios-pill p-2.5"><div class="stat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></div><div class="text-[10px] text-white/55">Left</div><div id="goalLeft" class="text-sm font-extrabold mt-0.5 truncate">0 ₽</div></div>
+                    <div class="ios-pill p-2.5"><div class="stat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div><div class="text-[10px] text-white/55">Steps done</div><div id="goalSteps" class="text-sm font-extrabold mt-0.5 text-amber-300">0 / 0</div></div>
+                    <div class="ios-pill p-2.5"><div class="stat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="20" y2="10"/><line x1="18" x2="18" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="16"/></svg></div><div class="text-[10px] text-white/55">Per month</div><div id="goalPace" class="text-sm font-extrabold mt-0.5 truncate text-amber-200">—</div></div>
                 </div>
                 <div id="goalHint" class="text-[11px] text-white/45 text-center"></div>
             </section>
