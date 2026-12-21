@@ -15,23 +15,23 @@
     <style>
 :root{--spring:cubic-bezier(0.32,0.72,0,1);--bounce:cubic-bezier(0.34,1.56,0.64,1);--gold:#e3bf63;--gold-hi:#f7e7b8;--gold-deep:#a9832f;--sage:#e3bf63;--sage-hi:#f7e7b8;--blue:#d9b877;--sand:#edc876}
 *{-webkit-tap-highlight-color:transparent;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",system-ui,sans-serif;box-sizing:border-box}
-html,body{margin:0;padding:0;background:#000;color:#f2f2f4;overflow-x:hidden}
+html,body{margin:0;padding:0;background:#0a0906;color:#f2f2f4;overflow-x:hidden}
 html{-webkit-overflow-scrolling:touch;-webkit-text-size-adjust:100%}
 .iphone15-safe-top{padding-top:calc(env(safe-area-inset-top,0px) + 14px)}
 
 /* Black canvas + slow drifting muted light, so the glass has something to refract */
-.tg-chat-bg{position:fixed;inset:0;z-index:-2;background:#000;overflow:hidden}
+.tg-chat-bg{position:fixed;inset:0;z-index:-2;background:#0a0906;overflow:hidden}
 .tg-chat-bg::before,.tg-chat-bg::after{content:"";position:absolute;width:75vmax;height:75vmax;border-radius:50%}
-.tg-chat-bg::before{top:-25vmax;left:-25vmax;background:radial-gradient(circle,rgba(201,160,61,.22),transparent 62%)}
-.tg-chat-bg::after{bottom:-30vmax;right:-28vmax;background:radial-gradient(circle,rgba(141,106,33,.18),transparent 62%)}
+.tg-chat-bg::before{top:-25vmax;left:-25vmax;background:radial-gradient(circle,rgba(201,160,61,.12),transparent 62%)}
+.tg-chat-bg::after{bottom:-30vmax;right:-28vmax;background:radial-gradient(circle,rgba(141,106,33,.09),transparent 62%)}
 .tg-doodle-pattern{display:none}
 
 /* ===== Liquid Glass ===== */
-.ios-card,.ios-dock{background:linear-gradient(160deg,rgba(227,191,99,.10),rgba(255,255,255,.028) 55%,rgba(227,191,99,.06));-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);box-shadow:0 22px 44px -16px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.2),inset 0 -1px 0 rgba(255,255,255,.05)}
-.ios-card{border-radius:32px}
-.ios-card::before,.ios-dock::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(145deg,rgba(247,231,184,.62),rgba(227,191,99,.10) 38%,rgba(227,191,99,.08) 62%,rgba(227,191,99,.42));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
-.ios-card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(120% 55% at 12% -8%,rgba(247,231,184,.14),transparent 60%)}
-.ios-pill{background:rgba(227,191,99,.055);border:.5px solid rgba(227,191,99,.16);border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.ios-card,.ios-dock{background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.016) 55%,rgba(255,255,255,.03));-webkit-backdrop-filter:blur(20px) saturate(140%);backdrop-filter:blur(20px) saturate(140%);box-shadow:0 16px 32px -18px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.10),inset 0 -1px 0 rgba(255,255,255,.03)}
+.ios-card{border-radius:26px}
+.ios-card::before,.ios-dock::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.035) 45%,rgba(255,255,255,.10));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.ios-card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(120% 55% at 12% -8%,rgba(255,255,255,.06),transparent 60%)}
+.ios-pill{background:rgba(255,255,255,.045);border:.5px solid rgba(255,255,255,.12);border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
 .ios-input{background:rgba(255,255,255,.07);border:.5px solid rgba(255,255,255,.13);border-radius:14px;color:#fff;-webkit-appearance:none;appearance:none;transition:border-color .3s var(--spring),background .3s,box-shadow .3s}
 .ios-input:focus{outline:none;border-color:var(--sage);background:rgba(255,255,255,.11);box-shadow:0 0 0 4px rgba(227,191,99,.20)}
 select.ios-input{background-image:none}
@@ -60,13 +60,13 @@ header>*{animation:rise .8s var(--spring) both}header>*:nth-child(2){animation-d
 .shake{animation:shake .45s ease}
 .gold-text{background:linear-gradient(135deg,#f7e7b8 0%,#e3bf63 45%,#a9832f 70%,#f0d58c 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .gold-line{height:1px;background:linear-gradient(90deg,transparent,rgba(227,191,99,.55),transparent)}
-.gold-btn{background:linear-gradient(135deg,#f7e7b8,#e3bf63 45%,#c29c52);color:#120f08;box-shadow:0 8px 22px -10px rgba(227,191,99,.75)}
+.gold-btn{background:linear-gradient(135deg,#f7e7b8,#e3bf63 45%,#c29c52);color:#120f08;box-shadow:0 8px 18px -10px rgba(227,191,99,.45)}
 .goal-cell{position:relative;display:flex;align-items:center;justify-content:center;height:34px;border-radius:10px;font-size:10.5px;font-weight:800;border:.5px solid rgba(227,191,99,.22);background:rgba(227,191,99,.05);color:#f0d58c;transition:transform .35s var(--bounce),background .25s,color .25s,opacity .25s}
 .goal-cell:active{transform:scale(.9)}
 .goal-cell.done{background:linear-gradient(135deg,#f7e7b8,#e3bf63);color:#141008;border-color:#f7e7b8;text-decoration:line-through;opacity:.92}
 #goalGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 @media(min-width:380px){#goalGrid{grid-template-columns:repeat(5,minmax(0,1fr))}}
-.loan-open{border-color:rgba(217,154,128,.4)!important;background:rgba(217,154,128,.08)!important}
+.loan-open{border-color:rgba(199,92,82,.4)!important;background:rgba(199,92,82,.08)!important}
 .app-logo{width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 2px 10px rgba(227,191,99,.45))}
 .pin-month-btn{color:rgba(255,255,255,.55)}.pin-month-btn.pinned{color:#f0d58c;background:rgba(227,191,99,.18)}
 .seg-on{background:rgba(255,255,255,.16);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}.seg-off{color:rgba(255,255,255,.5)}
@@ -141,6 +141,39 @@ body{font-variant-numeric:tabular-nums}
   .pr-table .pr-total td{font-weight:800;background:#faf6ea;color:#111}
   .pr-foot{display:flex;justify-content:space-between;font-size:10px;color:#888}
 }
+
+/* ---------- jewel-tone accents: gold stays the brand color (CTAs, hero numbers, logo);
+   emerald/rose/sky get their real meaning back — green=good, red=alert, blue=neutral/FX.
+   This overrides the plain (non-gradient) Tailwind utility colors only; CTA/hero gold
+   gradients (from-emerald-*/to-sky-*/to-teal-*) are untouched on purpose. ---------- */
+.text-emerald-300{color:rgb(143 217 168)!important}
+.text-emerald-300\/80{color:rgba(143,217,168,.8)!important}
+.text-emerald-400{color:rgb(63 174 110)!important}
+.border-emerald-300{border-color:rgb(143 217 168)!important}
+.border-emerald-400{border-color:rgb(63 174 110)!important}
+.border-emerald-400\/25{border-color:rgba(63,174,110,.25)!important}
+.border-emerald-400\/30{border-color:rgba(63,174,110,.3)!important}
+.border-emerald-400\/40{border-color:rgba(63,174,110,.4)!important}
+.bg-emerald-400{background-color:rgb(63 174 110)!important}
+.bg-emerald-500\/12{background-color:rgba(31,122,74,.12)!important}
+.bg-emerald-500\/15{background-color:rgba(31,122,74,.15)!important}
+.bg-emerald-500\/20{background-color:rgba(31,122,74,.2)!important}
+.bg-emerald-500\/25{background-color:rgba(31,122,74,.25)!important}
+.accent-emerald-400{accent-color:#3fae6e!important}
+.text-rose-300{color:rgb(232 147 140)!important}
+.text-rose-300\/70{color:rgba(232,147,140,.7)!important}
+.text-rose-300\/80{color:rgba(232,147,140,.8)!important}
+.text-rose-400{color:rgb(199 92 82)!important}
+.border-rose-400\/25{border-color:rgba(199,92,82,.25)!important}
+.border-rose-400\/30{border-color:rgba(199,92,82,.3)!important}
+.bg-rose-500\/10{background-color:rgba(165,58,48,.1)!important}
+.bg-rose-500\/15{background-color:rgba(165,58,48,.15)!important}
+.bg-rose-500\/20{background-color:rgba(165,58,48,.2)!important}
+.text-sky-300{color:rgb(169 198 232)!important}
+.text-sky-400{color:rgb(91 143 201)!important}
+.border-sky-400\/35{border-color:rgba(91,143,201,.35)!important}
+.border-sky-400\/40{border-color:rgba(91,143,201,.4)!important}
+.bg-sky-500\/20{background-color:rgba(60,110,165,.2)!important}
 </style>
 </head>
 <body class="max-w-md mx-auto pb-32 iphone15-safe-top">
@@ -612,6 +645,11 @@ body{font-variant-numeric:tabular-nums}
                     <input type="file" accept=".json" class="hidden" onchange="importData(event)">
                 </label>
                 <button onclick="resetDefaults()" class="ios-press ios-pill px-3.5 py-2 font-semibold text-rose-300">Reset</button>
+            </section>
+
+            <section class="ios-card p-3 space-y-1.5">
+                <button onclick="hardRefreshApp()" class="ios-press w-full ios-pill py-2.5 font-bold text-xs text-amber-200 flex items-center justify-center gap-1.5">🔄 <span>Refresh App &amp; Clear Cache</span></button>
+                <p class="text-center text-[10px] text-white/40">Use this if the app looks out of date — it force-loads the newest version. Your saved data is never touched.</p>
             </section>
         </div>
 
@@ -1646,6 +1684,23 @@ body{font-variant-numeric:tabular-nums}
             }
         }
 
+        async function hardRefreshApp() {
+            showToast('Clearing old files…');
+            try {
+                if ('serviceWorker' in navigator) {
+                    const regs = await navigator.serviceWorker.getRegistrations();
+                    await Promise.all(regs.map(r => r.unregister()));
+                }
+                if (window.caches) {
+                    const keys = await caches.keys();
+                    await Promise.all(keys.map(k => caches.delete(k)));
+                }
+            } catch (e) { /* ignore — reload anyway */ }
+            const url = new URL(location.href);
+            url.searchParams.set('_r', Date.now());
+            location.replace(url.toString());
+        }
+
         // ================= Close Month: archive + single-page PDF report + combined Excel export =================
         function showToast(msg) {
             const host = document.getElementById('toastHost');
@@ -2116,7 +2171,22 @@ body{font-variant-numeric:tabular-nums}
         window.addEventListener('DOMContentLoaded', initApp);
         window.addEventListener('load', moveDockIndicator);
         if ('serviceWorker' in navigator && window.isSecureContext) {
-            window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+            let swRefreshing = false;
+            navigator.serviceWorker.addEventListener('controllerchange', () => {
+                if (swRefreshing) return;
+                swRefreshing = true;
+                location.reload();
+            });
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js').then(reg => {
+                    const check = () => reg.update().catch(() => {});
+                    check(); // ask right away too, not just on the next visit
+                    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+                    window.addEventListener('pageshow', check);
+                    window.addEventListener('focus', check);
+                    setInterval(check, 4 * 60 * 1000); // and every few minutes while the app stays open (home-screen icon rarely "reloads" on its own)
+                }).catch(() => {});
+            });
         }
     </script>
 <div id="curPicker" class="hidden fixed inset-0 z-[60] bg-black/85 items-end justify-center" style="display:none" onclick="if(event.target===this)closeCurrencyPicker()">
