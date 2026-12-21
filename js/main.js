@@ -3,7 +3,10 @@ import { state, commit, onChange, storageOk, YEARS } from './core/store.js';
 import { MONTHS, MK } from './core/data.js';
 import { cloud, cloudInit } from './core/cloud.js';
 import { icon } from './ui/icons.js';
-import { $, $$, el, anim, enter, toast, SPRING } from './ui/kit.js';
+import { spring } from '../vendor/motion.js';
+import { $, $$, el, anim, enter, toast, sheet } from './ui/kit.js';
+import { fmt } from './core/util.js';
+import './ui/theme.js';
 import { openSettings } from './ui/settings.js';
 import { initLock } from './ui/lock.js';
 import createHome from './screens/home.js';
@@ -21,21 +24,35 @@ const ctx = {
   refreshAvatars: () => { screens[cur] && screens[cur].update(); }
 };
 cloud.toast = toast;
+cloud.onConflict = ({ local, remote, at }) => new Promise(res => {
+  const line = v => `Cash ${fmt(v.cash)} ₽ · Bank ${fmt(v.bank)} ₽${v.plus ? ` · Extra ${fmt(v.plus)} ₽` : ''}<br>${v.shifts} shift${v.shifts === 1 ? '' : 's'} logged · ${v.loans} loan${v.loans === 1 ? '' : 's'}`;
+  const when = at ? ` · saved ${at.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} ${at.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}` : '';
+  const body = el(`<div style="display:grid;gap:12px"><p style="color:var(--ink2);font-size:14px;line-height:1.5">Safari and the Home Screen app keep separate data. Two different copies were found — choose the one to keep. The other one is replaced.</p>
+    <button class="glass sm pad" data-c="cloud" style="text-align:left;display:grid;gap:4px"><b style="font-size:15px">Cloud copy${when}</b><small style="color:var(--ink2);font-size:12.5px;line-height:1.45;font-weight:600">${line(remote)}</small></button>
+    <button class="glass sm pad" data-c="local" style="text-align:left;display:grid;gap:4px"><b style="font-size:15px">This device</b><small style="color:var(--ink2);font-size:12.5px;line-height:1.45;font-weight:600">${line(local)}</small></button></div>`);
+  let done = false;
+  const sh = sheet({ title: 'Which data to keep?', body, onClose: () => { if (!done) { done = true; res(null); } } });
+  body.addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; done = true; res(b.dataset.c); sh.close(); });
+});
 
 // ── shell ──
 const bg = el('<div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>'); document.body.prepend(bg);
 document.body.append(el('<div id="toasts" aria-live="polite"></div>'), el('<div id="print"></div>'));
-const nav = el(`<nav class="nav" id="nav" aria-label="Main"><div class="nav-in"><span class="lens"></span>${TABS.map(([k, label, ic]) => `<button data-t="${k}" aria-label="${label}">${icon(ic)}<span>${label}</span></button>`).join('')}</div></nav>`);
+const nav = el(`<nav class="nav" id="nav" aria-label="Main"><div class="nav-in"><span class="lens"><i></i></span>${TABS.map(([k, label, ic]) => `<button data-t="${k}" aria-label="${label}">${icon(ic)}<span>${label}</span></button>`).join('')}</div></nav>`);
 document.body.appendChild(nav);
 navLens = $('.lens', nav); navBtns = $$('button', nav);
 nav.addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) go(b.dataset.t); });
 
 function placeLens(instant) {
   const b = navBtns.find(x => x.dataset.t === cur); if (!b || !b.offsetWidth) return;
-  navLens.style.width = b.offsetWidth + 'px';
-  const tf = `translateX(${b.offsetLeft}px)`;
-  if (instant) navLens.style.transform = tf; else anim(navLens, { transform: tf }, SPRING);
+  const tf = `translateX(${b.offsetLeft}px)`, w = b.offsetWidth, glass = navLens.firstElementChild;
+  if (instant || navLens._w === undefined) { navLens.style.width = w + 'px'; navLens.style.transform = tf; navLens._w = w; return; }
+  navLens.style.width = w + 'px'; navLens._w = w;
+  anim(navLens, { transform: tf }, { type: spring, stiffness: 230, damping: 21, mass: .9 });
+  // liquid squash & stretch while the glass travels
+  anim(glass, { transform: ['scale(1,1)', 'scale(1.28,.9)', 'scale(.97,1.04)', 'scale(1,1)'] }, { duration: .62, ease: 'easeInOut' });
 }
+function popIcon(b) { const s = $('svg', b); if (s) anim(s, { transform: ['scale(.62) rotate(-14deg)', 'scale(1.16) rotate(4deg)', 'scale(1) rotate(0deg)'] }, { duration: .5, ease: [.22, 1, .36, 1] }); }
 addEventListener('resize', () => placeLens(true));
 
 // Keep the bar glued to what is ACTUALLY visible (Safari's address bar changes the visual viewport without changing layout height).
@@ -59,7 +76,7 @@ async function go(name) {
   const prev = screens[cur];
   cur = name;
   navBtns.forEach(b => b.classList.toggle('on', b.dataset.t === name));
-  placeLens(false);
+  placeLens(false); popIcon(navBtns.find(b => b.dataset.t === name));
   if (prev) prev.el.classList.remove('on');
   next.el.classList.add('on');
   if (stale.has(name)) { stale.delete(name); }

@@ -14,16 +14,16 @@ export default function create(ctx) {
   const root = el(`<section class="screen" id="s-work">
     <header class="top rise"><div class="ttl"><div class="eyebrow" data-r="eyebrow">Shifts & payroll</div><h1 class="h1" data-r="title">Work</h1></div>
       <div class="act"><button class="ib" data-r="pin" aria-label="Pin month"></button></div></header>
-    <div class="rise" style="display:grid;gap:10px;grid-template-columns:minmax(0,1fr)"><div class="chips" data-r="years"></div><div class="chips" data-r="months"></div></div>
-    <section class="glass sm pad rise" style="margin-top:14px"><div class="kpis" style="margin-top:0">
+    <div class="rise" style="display:grid;gap:6px;grid-template-columns:minmax(0,1fr)"><div class="chips" data-r="years"></div><div class="chips" data-r="months"></div></div>
+    <section class="glass sm pad rise" style="margin-top:8px;padding:10px 14px"><div class="kpis" style="margin-top:0">
       <div class="kpi"><small>Hours</small><b class="v num" data-r="k0"></b></div><div class="kpi"><small>Shifts</small><b class="v num" data-r="k1"></b></div>
       <div class="kpi"><small>Earned</small><b class="v num" data-r="k2"></b></div><div class="kpi"><small>Left</small><b class="v num" data-r="k3"></b></div></div></section>
-    <div class="rise" data-r="seg" style="margin-top:14px"></div>
+    <div class="rise" data-r="seg" style="margin-top:8px"></div>
 
-    <div data-p="0" style="margin-top:14px"><section class="glass sm pad rise"><div class="wk" data-r="wk"></div><div class="cal" data-r="cal"></div><div class="hint" style="margin-top:12px">Tap a day to set its hours</div></section></div>
+    <div data-p="0" style="margin-top:8px"><section class="glass sm pad rise"><div class="wk" data-r="wk"></div><div class="cal" data-r="cal"></div><div class="hint" style="margin-top:9px">Tap a day to set its hours</div></section></div>
 
-    <div data-p="1" class="stack" style="margin-top:14px" hidden>
-      <section class="glass sm pad rise" style="display:grid;gap:14px">
+    <div data-p="1" class="stack" style="margin-top:8px" hidden>
+      <section class="glass sm pad rise" style="display:grid;gap:10px">
         <div class="grid2"><label class="fld"><span>Start</span><input type="time" class="in c num" data-r="sStart" value="12:00"></label><label class="fld"><span>End</span><input type="time" class="in c num" data-r="sEnd" value="02:00"></label></div>
         <div class="grid3"><label class="fld"><span>Break h</span><input class="in c num" inputmode="decimal" data-r="sBrk" value="0"></label><label class="fld"><span>Net hours</span><input class="in c num" inputmode="decimal" data-r="sNet"></label><label class="fld"><span>Rate ₽/h</span><input class="in c num" inputmode="decimal" data-r="sRate"></label></div>
         <div class="tile" style="padding:14px;display:grid;gap:4px;text-align:center"><div class="eyebrow">This shift pays</div><div class="num v" data-r="sPay" style="font-size:32px;font-weight:800;letter-spacing:-.04em">0 ₽</div><div class="hrs num v" data-r="sConv"></div></div>
@@ -31,18 +31,17 @@ export default function create(ctx) {
         <button class="btn pri block" data-r="sSave"></button>
       </section></div>
 
-    <div data-p="2" class="stack" style="margin-top:14px" hidden>
-      <section class="glass sm pad rise" style="display:grid;gap:14px">
-        <label class="fld"><span>Position</span><input class="in" data-r="role" placeholder="e.g. Chef (Шеф)" dir="auto"></label>
+    <div data-p="2" class="stack" style="margin-top:8px" hidden>
+      <section class="glass sm pad rise" style="display:grid;gap:10px">
+        <div style="display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:8px"><label class="fld"><span>Position</span><input class="in" data-r="role" placeholder="e.g. Chef (Шеф)" dir="auto"></label><label class="fld"><span>Rate ₽/h</span><input class="in c num" inputmode="decimal" data-r="rate" placeholder="0"></label></div>
         <div class="chips" data-r="roles"></div>
-        <label class="fld"><span>Hourly rate ₽</span><input class="in c num" inputmode="decimal" data-r="rate" placeholder="0"></label>
-        <div class="grid2"><label class="fld"><span>Advance day</span><input class="in c num" inputmode="numeric" data-r="pd1"></label><label class="fld"><span>Salary day</span><input class="in c num" inputmode="numeric" data-r="pd2"></label></div>
-        <div class="grid2"><label class="fld"><span>Advance ₽</span><input class="in c num" inputmode="decimal" data-r="pa1" placeholder="0"></label><label class="fld"><span>Salary ₽</span><input class="in c num" inputmode="decimal" data-r="pa2" placeholder="0"></label></div>
+        <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px"><label class="fld"><span>Adv. day</span><input class="in c num" inputmode="numeric" data-r="pd1"></label><label class="fld"><span>Adv. ₽</span><input class="in c num" inputmode="decimal" data-r="pa1" placeholder="0"></label><label class="fld"><span>Sal. day</span><input class="in c num" inputmode="numeric" data-r="pd2"></label><label class="fld"><span>Sal. ₽</span><input class="in c num" inputmode="decimal" data-r="pa2" placeholder="0"></label></div>
       </section>
+      <div class="rise" data-r="slseg"></div>
       <div class="stack" data-r="recv"></div>
     </div>
 
-    <div data-p="3" class="stack" style="margin-top:14px" hidden>
+    <div data-p="3" class="stack" style="margin-top:8px" hidden>
       <button class="btn pri block rise" data-r="close"></button>
       <div class="rlist rise" data-r="archive"></div>
       <button class="btn block rise" data-r="csv"></button>
@@ -152,15 +151,17 @@ export default function create(ctx) {
   function drawRecv() {
     const x = curMonth();
     r.recv.innerHTML = [1, 2].map(sl => `<section class="glass sm slot rise" data-sl="${sl}">
-      <h4>${icon('cash')}<span>${sl === 1 ? 'Advance' : 'Salary'} — notes you took</span></h4>
+      <h4>${icon('cash')}<span class="v">Notes you took</span><span style="margin-left:auto;display:flex;gap:6px"><button class="btn sm" data-auto>Auto</button><button class="btn sm" data-allbank>All to bank</button></span></h4>
       <div class="nsel">${RUB_DENOMS.map(d => `<div><small>${kd(d)}</small><button class="p" data-st="${d}" data-v="1">+</button><b data-n="${d}">0</b><button data-st="${d}" data-v="-1">−</button></div>`).join('')}</div>
       <div class="hint" data-hint></div>
-      <div class="grid2"><button class="btn sm" data-auto>Auto</button><button class="btn sm" data-allbank>All to bank</button></div></section>`).join('');
+      </section>`).join('');
     $$('[data-st]', r.recv).forEach(b => { const sl = +b.closest('[data-sl]').dataset.sl; press(b, () => stepRecv(sl, +b.dataset.st, +b.dataset.v)); });
     $$('[data-auto]', r.recv).forEach(b => b.addEventListener('click', () => recvAuto(+b.closest('[data-sl]').dataset.sl)));
     $$('[data-allbank]', r.recv).forEach(b => b.addEventListener('click', () => recvAllBank(+b.closest('[data-sl]').dataset.sl)));
   }
   drawRecv();
+  segmented(r.slseg, ['Advance notes', 'Salary notes'], i => { $$('[data-sl]', r.recv).forEach(c => { c.hidden = +c.dataset.sl !== i + 1; }); });
+  $$('[data-sl]', r.recv).forEach(c => { c.hidden = +c.dataset.sl !== 1; });
   function fillRecv() {
     const x = curMonth();
     [1, 2].forEach(sl => {

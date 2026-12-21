@@ -4,8 +4,9 @@ import { hasPin, storePin, toggleFaceId } from '../core/security.js';
 import { cloud, cloudInit, cloudSignIn, cloudSignUp, cloudSignOut, setCloudSkipped, cloudSkipped } from '../core/cloud.js';
 import { esc } from '../core/util.js';
 import { icon } from './icons.js';
-import { $, $$, el, sheet, toast, anim } from './kit.js';
+import { $, $$, el, sheet, toast, anim, segmented } from './kit.js';
 import { avatarHtml, confirmBox } from './common.js';
+import { getPref, setPref } from './theme.js';
 
 const RINGS = [['ring-gold', '#ffd29a'], ['ring-emerald', '#7cf5d2'], ['ring-cyan', '#6bf0ff'], ['ring-purple', '#b48cff'], ['ring-white', '#f3f5fb']];
 
@@ -21,6 +22,9 @@ export function openSettings(ctx) {
     <div class="rlist">
       <button class="setrow" data-priv><span class="ico">${icon('eyeoff')}</span><div><b>Hide balances</b><small>Mask every amount on screen</small></div><span class="toggle" data-t-priv></span></button>
     </div>
+
+    <div class="sec" style="margin:6px 4px 0"><b>Appearance</b><span></span></div>
+    <div data-theme-seg></div>
 
     <div class="sec" style="margin:6px 4px 0"><b>Security</b><span data-sec-s></span></div>
     <div class="rlist">
@@ -42,15 +46,16 @@ export function openSettings(ctx) {
       <button class="setrow" data-reset><span class="ico" style="color:var(--rose)">${icon('trash')}</span><div><b style="color:var(--rose)">Reset everything</b><small>Back to the original numbers</small></div>${icon('chevr')}</button>
       <input type="file" accept="application/json,.json" data-ifile hidden>
     </div>
-    <div class="hrs" style="text-align:center;padding:4px 0 8px">Hossam Pro 2 · Obsidian Aurora</div>
+    <div class="hrs" style="text-align:center;padding:4px 0 8px">Hossam Pro 2 · Liquid Glass</div>
   </div>`);
   const $b = s => $(s, body);
   const sh = sheet({ title: 'Settings', body, full: true });
+  { const order = ['auto', 'light', 'dark']; segmented($b('[data-theme-seg]'), ['Auto', 'Light', 'Dark'], i => setPref(order[i]), Math.max(0, order.indexOf(getPref()))); }
 
   // profile
   const draw = () => {
     $b('[data-av]').innerHTML = avatarHtml(76);
-    $b('[data-rings]').innerHTML = RINGS.map(([c, col]) => `<button data-ring="${c}" aria-label="Ring color" style="flex:none;width:30px;height:30px;border-radius:50%;background:${col};box-shadow:${(state.profile.ringClass || 'ring-gold') === c ? '0 0 0 3px #0c0e18,0 0 0 5px ' + col : 'inset 0 0 0 1px rgba(255,255,255,.3)'}"></button>`).join('');
+    $b('[data-rings]').innerHTML = RINGS.map(([c, col]) => `<button data-ring="${c}" aria-label="Ring color" style="flex:none;width:30px;height:30px;border-radius:50%;background:${col};box-shadow:${(state.profile.ringClass || 'ring-gold') === c ? '0 0 0 3px var(--bg),0 0 0 5px ' + col : 'inset 0 0 0 1px rgba(255,255,255,.3)'}"></button>`).join('');
     ctx.refreshAvatars && ctx.refreshAvatars();
   };
   draw();

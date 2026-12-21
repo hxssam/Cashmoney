@@ -1,28 +1,29 @@
 // HOME — the net-worth outlook, composition ring, account tiles, this month's rhythm and the dream goal.
 import { state, curKey, daysInMonth, monthLabel } from '../core/store.js';
 import { totals, goalSavedTotal } from '../core/calc.js';
-import { parseNum, fmt } from '../core/util.js';
+import { parseNum, fmt, fmtCompact } from '../core/util.js';
 import { icon } from '../ui/icons.js';
+import { cloud } from '../core/cloud.js';
 import { $, $$, el, countTo, fit } from '../ui/kit.js';
 import { mask, maskShort, avatarHtml, setRing } from '../ui/common.js';
 
 export default function create(ctx) {
   const root = el(`<section class="screen" id="s-home">
     <header class="top rise"><div class="ttl"><div class="eyebrow" data-r="greet"></div><h1 class="h1" data-r="name" dir="auto"></h1></div>
-      <div class="act"><button class="ib" data-r="eye" aria-label="Hide balance"></button><button data-r="avatar" aria-label="Settings" style="border-radius:50%;line-height:0"></button></div></header>
+      <div class="act"><button class="ib cloudb" data-r="cloud" aria-label="Cloud sync"></button><button class="ib" data-r="eye" aria-label="Hide balance"></button><button data-r="avatar" aria-label="Settings" style="border-radius:50%;line-height:0"></button></div></header>
 
     <section class="glass hero rise">
       <div class="eyebrow">Net outlook</div>
       <div class="big num" data-r="big">0 ₽</div>
       <div class="sub num" data-r="sub"></div>
       <div class="ringrow">
-        <div class="ring"><svg viewBox="0 0 128 128"><circle cx="64" cy="64" r="52" stroke="rgba(255,255,255,.07)"/>
+        <div class="ring"><svg viewBox="0 0 128 128"><circle class="trk" cx="64" cy="64" r="52"/>
           <circle data-r="r0" cx="64" cy="64" r="52" stroke="#7cf5d2"/><circle data-r="r1" cx="64" cy="64" r="52" stroke="#6bb6ff"/><circle data-r="r2" cx="64" cy="64" r="52" stroke="#b48cff"/></svg>
           <div class="mid">Mix</div></div>
         <div class="legend">
-          <div class="lg"><i style="background:#7cf5d2"></i><div><small>Rubles</small><b class="v num" data-r="l0"></b></div></div>
-          <div class="lg"><i style="background:#6bb6ff"></i><div><small>Foreign cash</small><b class="v num" data-r="l1"></b></div></div>
-          <div class="lg"><i style="background:#b48cff"></i><div><small>Salary due</small><b class="v num" data-r="l2"></b></div></div>
+          <div class="lg"><i style="background:#7cf5d2"></i><small>Rubles</small><b class="v num" data-r="l0"></b></div>
+          <div class="lg"><i style="background:#6bb6ff"></i><small>Foreign cash</small><b class="v num" data-r="l1"></b></div>
+          <div class="lg"><i style="background:#b48cff"></i><small>Salary due</small><b class="v num" data-r="l2"></b></div>
         </div>
       </div>
     </section>
@@ -44,10 +45,10 @@ export default function create(ctx) {
     <div class="sec rise"><b>Dream</b><span></span></div>
     <button class="glass sm pad rise" data-go="goals" style="display:block;width:100%;text-align:left">
       <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end">
-        <div style="min-width:0"><div class="v" style="font-size:17px;font-weight:800;letter-spacing:-.02em" data-r="gt" dir="auto"></div><div class="v hrs" data-r="gs" style="margin-top:3px"></div></div>
-        <div class="num" style="font-size:24px;font-weight:800;letter-spacing:-.04em" data-r="gp"></div>
+        <div style="min-width:0"><div class="v" style="font-size:15.5px;font-weight:800;letter-spacing:-.02em" data-r="gt" dir="auto"></div><div class="v hrs" data-r="gs" style="margin-top:2px"></div></div>
+        <div class="num" style="font-size:22px;font-weight:800;letter-spacing:-.04em" data-r="gp"></div>
       </div>
-      <div style="height:8px;border-radius:99px;background:rgba(255,255,255,.08);margin-top:14px;overflow:hidden"><i data-r="gbar" style="display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(0);background:var(--aur);border-radius:99px;transition:transform 1s var(--ease)"></i></div>
+      <div style="height:7px;border-radius:99px;background:var(--fill2);margin-top:10px;overflow:hidden"><i data-r="gbar" style="display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(0);background:var(--aur);border-radius:99px;transition:transform 1s var(--ease)"></i></div>
     </button>
   </section>`);
   const r = {}; $$('[data-r]', root).forEach(n => r[n.dataset.r] = n);
@@ -55,17 +56,21 @@ export default function create(ctx) {
   r.bars.innerHTML = Array.from({ length: 31 }, (_, i) => `<i class="z" style="--i:${i}"></i>`).join('');
   const circles = [r.r0, r.r1, r.r2];
   r.eye.addEventListener('click', ctx.togglePrivacy);
+  r.cloud.addEventListener('click', ctx.openSettings);
+  const drawCloud = () => { r.cloud.innerHTML = icon('cloud') + '<i></i>'; r.cloud.dataset.s = cloud.pending ? 'wait' : cloud.status === 'on' ? 'on' : 'off'; };
+  drawCloud(); cloud.listeners.add(drawCloud);
   r.avatar.addEventListener('click', ctx.openSettings);
   root.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) ctx.go(g.dataset.go); });
   const tileDefs = [
     ['cash', 'Cash', 'cash', '#ffd29a', 'wallet'], ['bank', 'Bank', 'bank', '#6bb6ff', 'wallet'],
     ['plus', 'Extra', 'spark', '#b48cff', 'wallet'], ['fx', 'Foreign', 'globe', '#7cf5d2', 'wallet'],
-    ['goalPot', 'In dream box', 'goal', '#ff9ec2', 'goals'], ['loansOut', 'Lent out', 'hand', '#ff7fa3', 'goals']
+    ['goalPot', 'Dream', 'goal', '#ff7fa3', 'goals'], ['loansOut', 'Lent', 'hand', '#ff9a5c', 'goals']
   ];
-  r.tiles.innerHTML = tileDefs.map(([k, label, ic, c, go]) => `<button class="tile stat link" data-go="${go}" style="--c:${c}"><span class="ico">${icon(ic)}</span><small>${label}</small><b class="v num" data-t="${k}"></b></button>`).join('');
+  r.tiles.innerHTML = tileDefs.map(([k, label, ic, c, go]) => `<button class="tile stat link" data-go="${go}" style="--c:${c}"><span class="sh"><span class="ico">${icon(ic)}</span><small>${label}</small></span><b class="v num" data-t="${k}"></b></button>`).join('');
   const tv = {}; $$('[data-t]', root).forEach(n => tv[n.dataset.t] = n);
 
   const R = v => mask(`${fmt(v)} ₽`);
+  const RS = v => { const t = fmt(v); return mask((t.length > 8 ? fmtCompact(v) : t) + ' ₽'); };
   function greet() { const h = new Date().getHours(); return h < 5 ? 'Late night' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; }
 
   function update() {
@@ -79,7 +84,7 @@ export default function create(ctx) {
     r.sub.textContent = hid ? ' ' : `≈ $${fmt(t.usd, 0)}  ·  ${fmt(t.egp, 0)} EGP`;
     setRing(circles, [t.rub, t.fx, t.unpaid]);
     r.l0.textContent = R(t.rub); r.l1.textContent = R(t.fx); r.l2.textContent = R(t.unpaid);
-    Object.entries({ cash: t.cash, bank: t.bank, plus: t.plus, fx: t.fx, goalPot: t.goalPot, loansOut: t.loansOut }).forEach(([k, v]) => { tv[k].textContent = k === 'loansOut' && v ? '− ' + R(v) : R(v); });
+    Object.entries({ cash: t.cash, bank: t.bank, plus: t.plus, fx: t.fx, goalPot: t.goalPot, loansOut: t.loansOut }).forEach(([k, v]) => { tv[k].textContent = k === 'loansOut' && v ? '− ' + RS(v) : RS(v); });
     const key = curKey(), m = state.months[key], st = t.month;
     r.mlabel.textContent = monthLabel(key);
     r.k0.textContent = +st.hours.toFixed(2); r.k1.textContent = st.shifts;

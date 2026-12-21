@@ -7,8 +7,8 @@ import { onBaseRate, syncRates, defaultRate } from '../core/fx.js';
 import { icon } from '../ui/icons.js';
 import { $, $$, el, countTo, fit, segmented, press, sheet, toast, anim, SPRING, enter } from '../ui/kit.js';
 import { mask } from '../ui/common.js';
+import { noteSrc, NOTE_INFO } from '../ui/banknotes.js';
 
-const NOTE = { 50: ['#6cb1e4', '#2d6aa3'], 100: ['#d4a85e', '#8a6428'], 200: ['#72c477', '#2c7a3a'], 500: ['#bd86e0', '#6a3a9c'], 1000: ['#5fa6ec', '#2a52b2'], 2000: ['#45c8bd', '#197c86'], 5000: ['#f2825f', '#b03a2c'] };
 const money = v => { const s = fmt(v); return s.length > 9 ? fmtCompact(v) : s; };
 
 export default function create(ctx) {
@@ -17,26 +17,26 @@ export default function create(ctx) {
       <div class="act"><button class="ib" data-r="eye" aria-label="Hide balance"></button></div></header>
     <div class="rise" data-r="seg"></div>
 
-    <div data-p="0" class="stack" style="margin-top:16px">
-      <section class="glass pad rise"><div class="eyebrow">Cash in hand</div><div class="big num v" data-r="cashBig" style="font-size:38px;font-weight:800;letter-spacing:-.04em;margin-top:6px">0 ₽</div><div class="hrs" data-r="cashNotes" style="margin-top:4px"></div></section>
+    <div data-p="0" class="stack" style="margin-top:10px">
+      <section class="glass pad rise" style="display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:12px 14px"><div style="min-width:0;flex:1"><div class="eyebrow">Cash in hand</div><div class="big num v" data-r="cashBig" style="font-size:30px;font-weight:800;letter-spacing:-.04em;margin-top:2px;line-height:1.1">0 ₽</div></div><div class="pill-note" data-r="cashNotes"></div></section>
       <div class="rlist rise" data-r="notes"></div>
     </div>
 
-    <div data-p="1" class="stack" style="margin-top:16px" hidden>
-      <section class="glass pad rise"><div class="eyebrow">Foreign cash · in rubles</div><div class="big num v" data-r="fxBig" style="font-size:38px;font-weight:800;letter-spacing:-.04em;margin-top:6px">0 ₽</div>
-        <div class="hrs" data-r="fxSync" style="margin-top:4px"></div>
-        <div class="hair"></div>
-        <div class="grid2"><label class="fld"><span>USD → RUB</span><input class="in c num" inputmode="decimal" data-r="usdRub"></label><label class="fld"><span>USD → EGP</span><input class="in c num" inputmode="decimal" data-r="usdEgp"></label></div>
-        <button class="btn pri block" data-r="sync" style="margin-top:14px"></button></section>
+    <div data-p="1" class="stack" style="margin-top:10px" hidden>
+      <section class="glass pad rise" style="padding:12px 14px">
+        <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:10px"><div style="min-width:0;flex:1"><div class="eyebrow">Foreign cash · in rubles</div><div class="big num v" data-r="fxBig" style="font-size:30px;font-weight:800;letter-spacing:-.04em;margin-top:2px;line-height:1.1">0 ₽</div></div>
+          <button class="btn pri sm" data-r="sync"></button></div>
+        <div class="hrs" data-r="fxSync" style="margin:2px 0 8px"></div>
+        <div class="grid2"><label class="fld"><span>USD → RUB</span><input class="in c num" inputmode="decimal" data-r="usdRub"></label><label class="fld"><span>USD → EGP</span><input class="in c num" inputmode="decimal" data-r="usdEgp"></label></div></section>
       <div class="stack" data-r="fxList"></div>
       <button class="btn block rise" data-r="addFx"></button>
     </div>
 
-    <div data-p="2" class="stack" style="margin-top:16px" hidden>
-      <section class="glass pad rise"><div class="eyebrow">In accounts</div><div class="big num v" data-r="accBig" style="font-size:38px;font-weight:800;letter-spacing:-.04em;margin-top:6px">0 ₽</div></section>
-      <section class="glass sm pad rise" style="display:grid;gap:14px">
-        <label class="fld"><span>Bank balance</span><input class="in num" inputmode="decimal" data-r="bank" placeholder="0"></label>
-        <label class="fld"><span>Extra account</span><input class="in num" inputmode="decimal" data-r="plus" placeholder="0"></label>
+    <div data-p="2" class="stack" style="margin-top:10px" hidden>
+      <section class="glass pad rise" style="padding:12px 14px"><div class="eyebrow">In accounts</div><div class="big num v" data-r="accBig" style="font-size:30px;font-weight:800;letter-spacing:-.04em;margin-top:2px;line-height:1.1">0 ₽</div></section>
+      <section class="glass sm pad rise" style="display:grid;gap:10px">
+        <div class="grid2"><label class="fld"><span>Bank balance</span><input class="in num" inputmode="decimal" data-r="bank" placeholder="0"></label>
+        <label class="fld"><span>Extra account</span><input class="in num" inputmode="decimal" data-r="plus" placeholder="0"></label></div>
         <div class="hint">Salary you did not take as cash lands in Bank automatically.</div>
       </section>
     </div>
@@ -54,12 +54,19 @@ export default function create(ctx) {
 
   // ── rubles ──
   r.notes.innerHTML = RUB_DENOMS.map(d => `<div class="row nrow" data-d="${d}">
-      <div class="note" style="--n1:${NOTE[d][0]};--n2:${NOTE[d][1]}"><span>${d >= 1000 ? d / 1000 + 'k' : d}</span></div>
+      <button type="button" class="notebtn" data-note="${d}" aria-label="${d} ruble note"><img class="note" alt="${d} ₽" src="${noteSrc(d)}" width="108" height="47" decoding="async" draggable="false"></button>
       <div class="stepper"><button type="button" data-s="-1" aria-label="Minus">−</button><input class="in c num" inputmode="numeric" data-in="${d}"><button type="button" class="p" data-s="1" aria-label="Plus">+</button></div>
       <div class="nsub v num" data-sub="${d}"></div></div>`).join('');
   $$('[data-s]', r.notes).forEach(b => {
     const d = +b.closest('[data-d]').dataset.d, dlt = +b.dataset.s;
     press(b, () => { state.rubNotes[d] = Math.max(0, parseNum(state.rubNotes[d]) + dlt); commit(); });
+  });
+  r.notes.addEventListener('click', e => {
+    const nb = e.target.closest('[data-note]'); if (!nb) return;
+    const d = +nb.dataset.note, info = NOTE_INFO[d], c = parseNum(state.rubNotes[d]);
+    const body = el(`<div class="nbig"><img alt="${d} ₽" src="${noteSrc(d)}"><div><b>${info.place}</b><small>${info.what}</small></div>
+      <div class="grid2" style="width:100%"><div class="tile" style="padding:11px"><div class="eyebrow">You hold</div><b class="num v" style="font-size:20px">${fmt(c)} × ${d}</b></div><div class="tile" style="padding:11px"><div class="eyebrow">Worth</div><b class="num v" style="font-size:20px">${mask(fmt(c * d) + ' ₽')}</b></div></div></div>`);
+    sheet({ title: `${fmt(d)} ₽`, body });
   });
   r.notes.addEventListener('input', e => {
     const inp = e.target.closest('[data-in]'); if (!inp) return;
@@ -68,16 +75,14 @@ export default function create(ctx) {
 
   // ── foreign ──
   let fxSig = '';
-  const lbl = 'font-size:9.5px';
-  function fxCard(i) {
+    function fxCard(i) {
     return `<section class="glass sm fxc rise" data-id="${i.id}">
-      <div class="hd"><button class="curbtn" data-pick="${i.id}"><b data-c></b><span class="v" data-n></span>${icon('chev')}</button><button class="xbtn" data-del="${i.id}" aria-label="Remove">${icon('x')}</button></div>
+      <div class="hd"><button class="curbtn" data-pick="${i.id}"><b data-c></b><span class="v" data-n></span>${icon('chev')}</button><b class="fxres v num" data-rub></b><button class="xbtn" data-del="${i.id}" aria-label="Remove">${icon('x')}</button></div>
       <div class="grid3">
         <label class="fld"><span>Note</span><input class="in c num" inputmode="decimal" data-f="denom"></label>
         <label class="fld"><span>Qty</span><input class="in c num" inputmode="numeric" data-f="count"></label>
         <label class="fld"><span>Rate → ₽</span><input class="in c num" inputmode="decimal" data-f="rateToRub"></label>
-      </div>
-      <div class="fxres"><span class="v" data-eq></span><b class="v num" data-rub></b></div></section>`;
+      </div></section>`;
   }
   async function renderFx() {
     const { WORLD_CURRENCIES } = await import('../core/currencies.js');
@@ -93,7 +98,6 @@ export default function create(ctx) {
     state.foreignNotes.forEach(i => {
       const c = $(`[data-id="${i.id}"]`, r.fxList); if (!c) return;
       $$('[data-f]', c).forEach(inp => { if (document.activeElement !== inp) inp.value = i[inp.dataset.f]; });
-      $('[data-eq]', c).textContent = `Note × Qty × Rate (${i.currency} → ₽)`;
       const rub = parseNum(i.denom) * parseNum(i.count) * parseNum(i.rateToRub);
       $('[data-rub]', c).textContent = `= ${mask(fmt(rub) + ' ₽')}`;
     });

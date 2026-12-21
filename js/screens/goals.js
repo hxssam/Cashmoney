@@ -14,23 +14,23 @@ export default function create(ctx) {
     <header class="top rise"><div class="ttl"><div class="eyebrow">Plans & people</div><h1 class="h1">Goals</h1></div><div class="act"><button class="ib" data-r="eye" aria-label="Hide balance"></button></div></header>
     <div class="rise" data-r="seg"></div>
 
-    <div data-p="0" class="stack" style="margin-top:16px">
+    <div data-p="0" class="stack" style="margin-top:8px">
       <section class="glass pad rise" data-r="gHero"></section>
-      <section class="glass sm pad rise" style="display:grid;gap:14px" data-r="gForm">
+      <section class="glass sm pad rise" style="display:grid;gap:10px" data-r="gForm">
         <label class="fld"><span>Dream name</span><input class="in" data-r="gTitle" maxlength="28" placeholder="My dream" dir="auto"></label>
         <div class="grid2"><label class="fld"><span>Target ₽</span><input class="in c num" inputmode="numeric" data-r="gTarget" placeholder="100000"></label><label class="fld"><span>Squares</span><input class="in c num" inputmode="numeric" data-r="gSteps" placeholder="auto"></label></div>
-        <div><div class="eyebrow" style="margin:0 0 8px 4px">Money comes from</div><div class="chips" data-r="gSrc"></div></div>
+        <div><div class="eyebrow" style="margin:0 0 6px 4px">Money comes from</div><div class="chips" data-r="gSrc"></div></div>
         <button class="btn pri block" data-r="gBuild"></button>
       </section>
       <div class="cells rise" data-r="gGrid"></div>
       <button class="btn block rise" data-r="gClear" hidden></button>
     </div>
 
-    <div data-p="1" class="stack" style="margin-top:16px" hidden>
-      <section class="glass pad rise"><div class="eyebrow">Lent out</div><div class="num v" data-r="lTotal" style="font-size:38px;font-weight:800;letter-spacing:-.04em;margin-top:6px;color:var(--rose)"></div></section>
-      <section class="glass sm pad rise" style="display:grid;gap:14px">
+    <div data-p="1" class="stack" style="margin-top:8px" hidden>
+      <section class="glass pad rise" style="padding:12px 14px"><div class="eyebrow">Lent out</div><div class="num v" data-r="lTotal" style="font-size:30px;font-weight:800;letter-spacing:-.04em;margin-top:2px;color:var(--rose)"></div></section>
+      <section class="glass sm pad rise" style="display:grid;gap:10px">
         <div class="grid2"><label class="fld"><span>Who</span><input class="in" data-r="lName" maxlength="24" placeholder="Name" dir="auto"></label><label class="fld"><span>Amount ₽</span><input class="in c num" inputmode="decimal" data-r="lAmt" placeholder="0"></label></div>
-        <div><div class="eyebrow" style="margin:0 0 8px 4px">Take it from</div><div class="chips" data-r="lSrc"></div></div>
+        <div><div class="eyebrow" style="margin:0 0 6px 4px">Take it from</div><div class="chips" data-r="lSrc"></div></div>
         <button class="btn pri block" data-r="lAdd"></button>
       </section>
       <div class="rlist rise" data-r="lList"></div>
@@ -79,7 +79,7 @@ export default function create(ctx) {
       const pct = g && g.target ? Math.min(1, saved / g.target) : 0, C = 2 * Math.PI * 54;
       const st = calcMonthStats(curKey()), months = st.gross > 0 && left > 0 ? Math.ceil(left / st.gross) : 0;
       if (!g) r.gHero.innerHTML = `<div class="eyebrow">Dream box</div><div style="font-size:22px;font-weight:800;letter-spacing:-.03em;margin:6px 0 4px">Draw your squares</div><div class="hrs">Set a target, tap generate — every tick moves real money into the box.</div>`;
-      else r.gHero.innerHTML = `<div style="display:grid;grid-template-columns:132px minmax(0,1fr);gap:18px;align-items:center">
+      else r.gHero.innerHTML = `<div style="display:grid;grid-template-columns:104px minmax(0,1fr);gap:16px;align-items:center">
         <div class="gring"><svg viewBox="0 0 132 132"><defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7cf5d2"/><stop offset=".55" stop-color="#6bb6ff"/><stop offset="1" stop-color="#b48cff"/></linearGradient></defs><circle class="tr" cx="66" cy="66" r="54"/><circle class="pg" cx="66" cy="66" r="54" stroke="url(#gg)" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct)}"/></svg><div class="mid num">${Math.round(pct * 100)}%</div></div>
         <div style="min-width:0;display:grid;gap:10px"><div><div class="hrs">Saved</div><div class="num v" style="font-size:22px;font-weight:800;letter-spacing:-.03em">${mask(fmt(saved) + ' ₽')}</div></div>
         <div><div class="hrs">Still needed</div><div class="num v" style="font-size:17px;font-weight:800;letter-spacing:-.02em;color:var(--ink2)">${mask(fmt(left) + ' ₽')}</div></div>
