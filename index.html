@@ -1386,6 +1386,25 @@ body{font-variant-numeric:tabular-nums}
             ind.style.transform = `translateX(${act.offsetLeft}px)`;
         }
         window.addEventListener('resize', moveDockIndicator);
+        // Keep the tab bar glued to whatever is ACTUALLY visible right now.
+        // Safari's own address bar grows/shrinks the "visible" area without changing
+        // the page's layout height, so a plain position:fixed bar can end up parked
+        // below the real bottom edge — invisible until you scroll and Safari's bar
+        // collapses. This re-measures the gap and nudges the bar up to close it.
+        (function () {
+            const dock = document.getElementById('dock');
+            if (!dock || !window.visualViewport) return;
+            function pinDock() {
+                const vv = window.visualViewport;
+                const gap = window.innerHeight - (vv.height + vv.offsetTop);
+                dock.style.transform = gap > 0.5 ? `translateY(${-gap}px)` : '';
+            }
+            window.visualViewport.addEventListener('resize', pinDock);
+            window.visualViewport.addEventListener('scroll', pinDock);
+            window.addEventListener('orientationchange', () => setTimeout(pinDock, 60));
+            window.addEventListener('load', pinDock);
+            pinDock();
+        })();
         function switchTab(tab, instant) {
             ['cash', 'goal', 'shift', 'sheet'].forEach(t => {
                 const view = document.getElementById(`tab-${t}`);
@@ -1484,9 +1503,9 @@ body{font-variant-numeric:tabular-nums}
                 const count = state.rubNotes[d] || 0;
                 const sub = d * count;
                 rubList.innerHTML += `
-                    <div class="ios-pill p-2 flex flex-col items-center gap-1">
-                        <div class="flex items-center justify-between w-full px-0.5 gap-1">
-                            <span class="font-bold text-amber-400 text-[11px] shrink-0 whitespace-nowrap">${fmt(d)} ₽</span>
+                    <div class="ios-pill p-2 flex flex-col items-center gap-1" style="overflow:hidden">
+                        <div class="flex items-center justify-between w-full px-0.5 gap-1 overflow-hidden">
+                            <span class="font-bold text-amber-400 text-[11px] min-w-0 truncate">${fmt(d)} ₽</span>
                             <span id="rub-sub-${d}" class="font-bold text-white/60 text-[10px] min-w-0 truncate text-right">${fmt(sub)} ₽</span>
                         </div>
                         <div class="flex items-center gap-1 w-full">
@@ -1539,9 +1558,9 @@ body{font-variant-numeric:tabular-nums}
                         <div><label class="${lbl}">Qty</label><input type="text" inputmode="numeric" value="${item.count}" oninput="onForeignFieldInput(${item.id}, 'count', this.value)" class="w-full ios-input py-1.5 text-center font-bold text-xs text-white"></div>
                         <div><label class="${lbl}">Rate → ₽</label><input id="fx-rate-${item.id}" type="text" inputmode="decimal" value="${item.rateToRub}" oninput="onForeignFieldInput(${item.id}, 'rateToRub', this.value)" class="w-full ios-input py-1.5 text-center font-bold text-xs text-emerald-400"></div>
                     </div>
-                    <div class="flex items-center justify-between text-[10px] text-white/50 px-1 gap-1">
+                    <div class="flex items-center justify-between text-[10px] text-white/50 px-1 gap-1 overflow-hidden">
                         <span id="fx-lbl-${item.id}" class="min-w-0 truncate">Note × Qty × Rate (${item.currency} → ₽)</span>
-                        <span id="fx-rub-${item.id}" class="font-extrabold text-sky-400 text-xs shrink-0 whitespace-nowrap">= ${fmt(inRub)} ₽</span>
+                        <span id="fx-rub-${item.id}" class="font-extrabold text-sky-400 text-xs min-w-0 truncate">= ${fmt(inRub)} ₽</span>
                     </div>
                 </div>`;
         }
