@@ -7,6 +7,7 @@ import { icon } from './icons.js';
 import { $, $$, el, sheet, toast, anim, segmented } from './kit.js';
 import { avatarHtml, confirmBox } from './common.js';
 import { getPref, setPref } from './theme.js';
+import { copyData, pasteSheet } from './transfer.js';
 
 const RINGS = [['ring-gold', '#ffd29a'], ['ring-emerald', '#7cf5d2'], ['ring-cyan', '#6bf0ff'], ['ring-purple', '#b48cff'], ['ring-white', '#f3f5fb']];
 
@@ -42,6 +43,8 @@ export function openSettings(ctx) {
     <div class="rlist">
       <button class="setrow" data-export><span class="ico">${icon('down')}</span><div><b>Export backup</b><small>Download everything as a file</small></div>${icon('chevr')}</button>
       <button class="setrow" data-import><span class="ico">${icon('up')}</span><div><b>Import backup</b><small>Restore from a backup file</small></div>${icon('chevr')}</button>
+      <button class="setrow" data-tcopy><span class="ico">${icon('down')}</span><div><b>Copy data</b><small>Move data between Safari and the Home-Screen app</small></div>${icon('chevr')}</button>
+      <button class="setrow" data-tpaste><span class="ico">${icon('up')}</span><div><b>Paste data</b><small>Restore data copied from the other copy</small></div>${icon('chevr')}</button>
       <button class="setrow" data-refresh><span class="ico">${icon('refresh')}</span><div><b>Refresh app files</b><small>Fix a stuck or outdated version</small></div>${icon('chevr')}</button>
       <button class="setrow" data-reset><span class="ico" style="color:var(--rose)">${icon('trash')}</span><div><b style="color:var(--rose)">Reset everything</b><small>Back to the original numbers</small></div>${icon('chevr')}</button>
       <input type="file" accept="application/json,.json" data-ifile hidden>
@@ -123,6 +126,8 @@ export function openSettings(ctx) {
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'hossam_tg_promax_backup.json'; a.click();
   });
+  $b('[data-tcopy]').addEventListener('click', copyData);
+  $b('[data-tpaste]').addEventListener('click', () => pasteSheet());
   $b('[data-import]').addEventListener('click', () => $b('[data-ifile]').click());
   $b('[data-ifile]').addEventListener('change', e => {
     const f = e.target.files[0]; if (!f) return;
