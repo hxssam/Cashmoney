@@ -8,6 +8,7 @@ import { $, $$, el, sheet, toast, anim, segmented } from './kit.js';
 import { avatarHtml, confirmBox } from './common.js';
 import { getPref, setPref } from './theme.js';
 import { readSnaps } from '../core/safety.js';
+import { refreshApp } from './maintenance.js';
 
 const RINGS = [['ring-gold', '#ffd29a'], ['ring-emerald', '#7cf5d2'], ['ring-cyan', '#6bf0ff'], ['ring-purple', '#b48cff'], ['ring-white', '#f3f5fb']];
 
@@ -41,6 +42,7 @@ export function openSettings(ctx) {
 
     <div class="sec" style="margin:6px 4px 0"><b>Data</b><span></span></div>
     <div class="rlist">
+      <button class="setrow" data-excel><span class="ico">${icon('file')}</span><div><b>Excel report</b><small>Every month: days, hours and pay</small></div>${icon('chevr')}</button>
       <button class="setrow" data-export><span class="ico">${icon('down')}</span><div><b>Export backup</b><small>Download everything as a file</small></div>${icon('chevr')}</button>
       <button class="setrow" data-import><span class="ico">${icon('up')}</span><div><b>Import backup</b><small>Restore from a backup file</small></div>${icon('chevr')}</button>
       <button class="setrow" data-snaps><span class="ico">${icon('up')}</span><div><b>Previous versions</b><small>Undo a restore or sync, saved automatically</small></div>${icon('chevr')}</button>
@@ -48,7 +50,7 @@ export function openSettings(ctx) {
       <button class="setrow" data-reset><span class="ico" style="color:var(--rose)">${icon('trash')}</span><div><b style="color:var(--rose)">Reset everything</b><small>Back to the original numbers</small></div>${icon('chevr')}</button>
       <input type="file" accept="application/json,.json" data-ifile hidden>
     </div>
-    <div class="hrs" style="text-align:center;padding:4px 0 8px">Hossam Pro 3.0 · Liquid Glass</div>
+    <div class="hrs" style="text-align:center;padding:4px 0 8px">Hossam Pro 4.0 · Liquid Glass</div>
   </div>`);
   const $b = s => $(s, body);
   const sh = sheet({ title: 'Settings', body, full: true });
@@ -121,6 +123,7 @@ export function openSettings(ctx) {
   cloudInit();
 
   // data
+  $b('[data-excel]').addEventListener('click', () => { import('./excel.js').then(m => m.downloadExcel()).catch(() => toast('Could not build the file')); });
   $b('[data-export]').addEventListener('click', () => {
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'hossam_tg_promax_backup.json'; a.click();
@@ -139,11 +142,7 @@ export function openSettings(ctx) {
     rd.readAsText(f); e.target.value = '';
   });
   $b('[data-reset]').addEventListener('click', async () => { if (await confirmBox({ title: 'Reset everything?', msg: 'All data returns to the original Excel numbers. This cannot be undone.', ok: 'Reset', danger: true })) { replaceState(structuredClone(DEFAULT_STATE)); toast('Reset done'); sh.close(); } });
-  $b('[data-refresh]').addEventListener('click', async () => {
-    toast('Clearing old files…');
-    try { if ('serviceWorker' in navigator) { const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map(x => x.unregister())); } if (window.caches) { const keys = await caches.keys(); await Promise.all(keys.map(k => caches.delete(k))); } } catch (e) {}
-    const url = new URL(location.href); url.searchParams.set('_r', Date.now()); location.replace(url.toString());
-  });
+  $b('[data-refresh]').addEventListener('click', refreshApp);
   return sh;
 }
 

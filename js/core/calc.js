@@ -1,7 +1,7 @@
 // Business logic (money movement, payroll, loans, goal). Ported from the legacy app; DOM code removed.
 import { RUB_DENOMS } from './data.js';
 import { parseNum, sumNotes, breakdownAmt, todayStr } from './util.js';
-import { state, commit, curKey, curMonth, MKEYS, setHooks, scheduleSave } from './store.js';
+import { state, commit, curKey, curMonth, MKEYS, scheduleSave } from './store.js';
 
 export const ACC_KEYS = ['cash', 'bank', 'plus'];
 export const ACC_NAME = { cash: 'Cash', bank: 'Bank', plus: 'Extra' };
@@ -165,34 +165,40 @@ export function resetGoalProgress() {
 }
 export function setGoalSrc(k, draft) { if (!state.goal) { draft.src = k; } else { state.goal.src = k; scheduleSave(); } }
 
-// ---- payroll: advance (slot 1) / salary (slot 2): notes you took go to your RUB notes, the rest to Bank ----
-let payTimer = null;
-export const effNotes = (x, sl) => x['rm' + sl] ? (x['rc' + sl] || {}) : breakdownAmt(parseNum(x['pay' + sl]));
-export function schedulePayCommit(delay) { clearTimeout(payTimer); payTimer = setTimeout(commitPay, delay || 900); }
-export function commitPay() {
-  clearTimeout(payTimer); payTimer = null; let changed = false;
-  MKEYS().forEach(m => [1, 2].forEach(sl => {
-    const x = state.months[m], A = parseNum(x['pay' + sl]);
-    if (x['rm' + sl] && sumNotes(x['rc' + sl] || {}) > A) x['rm' + sl] = false; // amount dropped below the notes: back to auto
-    const N = effNotes(x, sl), ap = x['ap' + sl] || { amt: 0, notes: {} };
-    const bankDelta = (A - sumNotes(N)) - (ap.amt - sumNotes(ap.notes));
-    RUB_DENOMS.forEach(d => { const dv = (N[d] || 0) - (ap.notes[d] || 0); if (dv) { state.rubNotes[d] = Math.max(0, parseNum(state.rubNotes[d]) + dv); changed = true; } });
-    if (bankDelta) { state.accounts.bank = parseNum(state.accounts.bank) + bankDelta; changed = true; }
-    x['rc' + sl] = N; x['ap' + sl] = { amt: A, notes: { ...N } };
-  }));
+// ---- payroll: YOU place the money. Typing an amount never moves anything. ----
+// pay{sl} = amount received · rc{sl} = notes you took · bk{sl} = part you put in Bank · ap{sl} = what is already applied
+// what is already in your wallet (ap) is the truth; rc is only a fallback for very old months
+export const recvNotes = (x, sl) => (x['ap' + sl] && x['ap' + sl].notes) || x['rc' + sl] || {};
+export function recvBank(x, sl) {
+  if (x['bk' + sl] !== undefined) return parseNum(x['bk' + sl]);
+  const ap = x['ap' + sl] || { amt: 0, notes: {} }; // older months: whatever already went to Bank stays there
+  return ap.amt - sumNotes(ap.notes || {});
+}
+function place(x, sl, notes, bank) {
+  const ap = x['ap' + sl] || { amt: 0, notes: {} };
+  const bankDelta = bank - (ap.amt - sumNotes(ap.notes));
+  RUB_DENOMS.forEach(d => { const dv = (notes[d] || 0) - (ap.notes[d] || 0); if (dv) state.rubNotes[d] = Math.max(0, parseNum(state.rubNotes[d]) + dv); });
+  if (bankDelta) state.accounts.bank = parseNum(state.accounts.bank) + bankDelta;
+  x['rc' + sl] = { ...notes }; x['bk' + sl] = bank; x['rm' + sl] = true;
+  x['ap' + sl] = { amt: sumNotes(notes) + bank, notes: { ...notes } };
   commit();
-  return changed;
 }
+/** + / − one note. returns '' | 'noamount' | 'over' */
 export function stepRecv(sl, d, delta) {
-  const x = curMonth(), A = parseNum(x['pay' + sl]);
-  if (!(A > 0)) return;
-  const N = { ...effNotes(x, sl) };
-  if (delta > 0 && sumNotes(N) + d > A) return;
+  const x = curMonth(), A = parseNum(x['pay' + sl]), N = { ...recvNotes(x, sl) }, B = recvBank(x, sl);
+  if (delta > 0) {
+    if (!(A > 0)) return 'noamount';
+    if (sumNotes(N) + d + B > A) return 'over';
+  } else if (!(N[d] > 0)) return '';
   N[d] = Math.max(0, (N[d] || 0) + delta);
-  x['rc' + sl] = N; x['rm' + sl] = true;
-  commit(); schedulePayCommit(250);
+  place(x, sl, N, B);
+  return '';
 }
-export function recvAuto(sl) { curMonth()['rm' + sl] = false; commitPay(); }
-export function recvAllBank(sl) { const x = curMonth(); x['rc' + sl] = {}; x['rm' + sl] = true; commitPay(); }
-export const payPending = () => payTimer !== null;
-setHooks({ beforeFlush: () => { if (payTimer) commitPay(); } });
+export function recvRestBank(sl) {
+  const x = curMonth(), A = parseNum(x['pay' + sl]), N = recvNotes(x, sl);
+  const rest = A - sumNotes(N);
+  if (!(A > 0) || rest < 0) return false;
+  place(x, sl, N, rest);
+  return true;
+}
+export function recvClear(sl) { place(curMonth(), sl, {}, 0); }

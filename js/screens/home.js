@@ -4,13 +4,14 @@ import { totals, goalSavedTotal } from '../core/calc.js';
 import { parseNum, fmt, fmtCompact } from '../core/util.js';
 import { icon } from '../ui/icons.js';
 import { cloud } from '../core/cloud.js';
+import { goalStats, motivation, achievements } from '../core/achievements.js';
 import { $, $$, el, countTo, fit } from '../ui/kit.js';
 import { mask, maskShort, avatarHtml, setRing } from '../ui/common.js';
 
 export default function create(ctx) {
   const root = el(`<section class="screen" id="s-home">
-    <header class="top rise"><div class="ttl"><div class="eyebrow" data-r="greet"></div><h1 class="h1" data-r="name" dir="auto"></h1></div>
-      <div class="act"><button class="ib cloudb" data-r="cloud" aria-label="Cloud sync"></button><button class="ib" data-r="eye" aria-label="Hide balance"></button><button data-r="avatar" aria-label="Settings" style="border-radius:50%;line-height:0"></button></div></header>
+    <header class="top rise"><img class="logo" src="icons/logo-192.png" alt="HB" width="40" height="40"><div class="ttl" style="flex:1"><div class="eyebrow" data-r="greet"></div><h1 class="h1" data-r="name" dir="auto"></h1></div>
+      <div class="act"><button class="ib" data-r="eye" aria-label="Hide balance"></button><button class="cloudb" data-r="avatar" aria-label="Settings"></button></div></header>
 
     <section class="glass hero rise">
       <div class="eyebrow">Net outlook</div>
@@ -42,23 +43,21 @@ export default function create(ctx) {
       <div class="bars" data-r="bars"></div>
     </button>
 
-    <div class="sec rise"><b>Dream</b><span></span></div>
-    <button class="glass sm pad rise" data-go="goals" style="display:block;width:100%;text-align:left">
-      <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end">
-        <div style="min-width:0"><div class="v" style="font-size:15.5px;font-weight:800;letter-spacing:-.02em" data-r="gt" dir="auto"></div><div class="v hrs" data-r="gs" style="margin-top:2px"></div></div>
-        <div class="num" style="font-size:22px;font-weight:800;letter-spacing:-.04em" data-r="gp"></div>
-      </div>
-      <div style="height:7px;border-radius:99px;background:var(--fill2);margin-top:10px;overflow:hidden"><i data-r="gbar" style="display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(0);background:var(--aur);border-radius:99px;transition:transform 1s var(--ease)"></i></div>
+    <button class="glass sm rise dream" data-go="goals">
+      <div class="dring"><svg viewBox="0 0 64 64"><circle class="tr" cx="32" cy="32" r="27"/><circle class="pg" data-r="gring" cx="32" cy="32" r="27"/></svg><b class="num" data-r="gp">0%</b></div>
+      <div class="dinfo"><div class="dhead"><span class="v" data-r="gt" dir="auto"></span><small data-r="gaw"></small></div>
+        <div class="dnums"><div><small>Saved</small><b class="v num" data-r="gsaved"></b></div><div><small>Left</small><b class="v num" data-r="gleft"></b></div><div><small>Squares</small><b class="v num" data-r="gsq"></b></div></div></div>
+      <div class="dmsg" data-r="gmsg" dir="rtl" lang="ar"></div>
     </button>
   </section>`);
   const r = {}; $$('[data-r]', root).forEach(n => r[n.dataset.r] = n);
-  r.eye.innerHTML = icon('eye'); r.avatar.innerHTML = avatarHtml(42);
+  r.eye.innerHTML = icon('eye');
   r.bars.innerHTML = Array.from({ length: 31 }, (_, i) => `<i class="z" style="--i:${i}"></i>`).join('');
   const circles = [r.r0, r.r1, r.r2];
   r.eye.addEventListener('click', ctx.togglePrivacy);
-  r.cloud.addEventListener('click', ctx.openSettings);
-  const drawCloud = () => { r.cloud.innerHTML = icon('cloud') + '<i></i>'; r.cloud.dataset.s = cloud.pending ? 'wait' : cloud.status === 'on' ? 'on' : 'off'; };
+  const drawCloud = () => { r.avatar.dataset.s = cloud.pending ? 'wait' : cloud.status === 'on' ? 'on' : 'off'; };
   drawCloud(); cloud.listeners.add(drawCloud);
+  const avatar = () => { r.avatar.innerHTML = avatarHtml(36) + '<i></i>'; };
   r.avatar.addEventListener('click', ctx.openSettings);
   root.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) ctx.go(g.dataset.go); });
   const tileDefs = [
@@ -78,13 +77,14 @@ export default function create(ctx) {
     r.greet.textContent = greet();
     r.name.textContent = (state.profile.name || '').trim() || 'Welcome';
     r.eye.innerHTML = icon(state.hideBalance ? 'eyeoff' : 'eye');
-    r.avatar.innerHTML = avatarHtml(42);
+    avatar();
     const hid = state.hideBalance;
     if (hid) { r.big.textContent = '••••••'; fit(r.big); } else countTo(r.big, Math.round(t.proj), v => `${fmt(v)} ₽`, () => fit(r.big));
     r.sub.textContent = hid ? ' ' : `≈ $${fmt(t.usd, 0)}  ·  ${fmt(t.egp, 0)} EGP`;
     setRing(circles, [t.rub, t.fx, t.unpaid]);
     r.l0.textContent = R(t.rub); r.l1.textContent = R(t.fx); r.l2.textContent = R(t.unpaid);
-    Object.entries({ cash: t.cash, bank: t.bank, plus: t.plus, fx: t.fx, goalPot: t.goalPot, loansOut: t.loansOut }).forEach(([k, v]) => { tv[k].textContent = k === 'loansOut' && v ? '− ' + RS(v) : RS(v); });
+    const gs = goalStats();
+    Object.entries({ cash: t.cash, bank: t.bank, plus: t.plus, fx: t.fx, goalPot: gs ? gs.saved : 0, loansOut: t.loansOut }).forEach(([k, v]) => { tv[k].textContent = k === 'loansOut' && v ? '− ' + RS(v) : RS(v); });
     const key = curKey(), m = state.months[key], st = t.month;
     r.mlabel.textContent = monthLabel(key);
     r.k0.textContent = +st.hours.toFixed(2); r.k1.textContent = st.shifts;
@@ -97,13 +97,13 @@ export default function create(ctx) {
       b.classList.toggle('z', !(h > 0));
       b.style.setProperty('--s', h > 0 && max > 0 ? Math.max(.12, h / max) : .06);
     });
-    const g = state.goal;
-    if (!g) { r.gt.textContent = 'No dream yet'; r.gs.textContent = 'Set a target in Goals'; r.gp.textContent = '0%'; r.gbar.style.transform = 'scaleX(0)'; }
-    else {
-      const saved = goalSavedTotal(), pct = g.target ? Math.min(1, saved / g.target) : 0;
-      r.gt.textContent = g.title || 'My dream'; r.gs.textContent = mask(`${fmt(saved)} of ${fmt(g.target)} ₽`);
-      r.gp.textContent = Math.round(pct * 100) + '%'; r.gbar.style.transform = `scaleX(${pct})`;
-    }
+    const g = state.goal, C = 2 * Math.PI * 27, aw = achievements();
+    r.gp.textContent = Math.round((gs ? gs.pct : 0) * 100) + '%';
+    r.gring.style.strokeDasharray = C; r.gring.style.strokeDashoffset = C * (1 - (gs ? gs.pct : 0));
+    r.gt.textContent = g ? (g.title || 'My dream') : 'Set your dream';
+    r.gaw.textContent = `${aw.filter(x => x.done).length}/${aw.length} awards`;
+    r.gsaved.textContent = gs ? RS(gs.saved) : '—'; r.gleft.textContent = gs ? RS(gs.left) : '—'; r.gsq.textContent = gs ? `${gs.done}/${gs.total}` : '—';
+    r.gmsg.textContent = motivation();
   }
   return { el: root, update, onShow() { requestAnimationFrame(() => fit(r.big)); } };
 }

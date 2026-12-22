@@ -5,6 +5,7 @@ import { parseNum, fmt, esc, shortDate } from '../core/util.js';
 import { icon } from '../ui/icons.js';
 import { $, $$, el, countTo, fit, segmented, toast, shake, enter } from '../ui/kit.js';
 import { mask, confirmBox } from '../ui/common.js';
+import { achievements, motivation } from '../core/achievements.js';
 
 const ACC_ICON = { cash: 'cash', bank: 'bank', plus: 'spark' };
 const chipHtml = (sel, attr, extra = '') => ACC_KEYS.map(k => `<button class="chip ${k === sel ? 'on' : ''}" ${attr}="${k}">${icon(ACC_ICON[k])}${ACC_NAME[k]}</button>`).join('') + extra;
@@ -16,6 +17,8 @@ export default function create(ctx) {
 
     <div data-p="0" class="stack" style="margin-top:8px">
       <section class="glass pad rise" data-r="gHero"></section>
+      <div class="dmsg card rise" data-r="gMsg" dir="rtl" lang="ar"></div>
+      <button class="btn block rise" data-r="gEdit" style="height:40px" hidden></button>
       <section class="glass sm pad rise" style="display:grid;gap:10px" data-r="gForm">
         <label class="fld"><span>Dream name</span><input class="in" data-r="gTitle" maxlength="28" placeholder="My dream" dir="auto"></label>
         <div class="grid2"><label class="fld"><span>Target ₽</span><input class="in c num" inputmode="numeric" data-r="gTarget" placeholder="100000"></label><label class="fld"><span>Squares</span><input class="in c num" inputmode="numeric" data-r="gSteps" placeholder="auto"></label></div>
@@ -35,13 +38,19 @@ export default function create(ctx) {
       </section>
       <div class="rlist rise" data-r="lList"></div>
     </div>
+
+    <div data-p="2" class="stack" style="margin-top:8px" hidden>
+      <section class="glass pad rise" style="padding:12px 14px"><div class="eyebrow">Awards</div><div class="big num v" data-r="aCount" style="font-size:30px;font-weight:800;margin-top:2px"></div></section>
+      <div class="awards rise" data-r="aList"></div>
+    </div>
   </section>`);
   const r = {}; $$('[data-r]', root).forEach(n => r[n.dataset.r] = n);
   const panels = $$('[data-p]', root);
   r.eye.addEventListener('click', ctx.togglePrivacy);
   r.gBuild.innerHTML = icon('spark') + '<span>Generate squares</span>'; r.gClear.innerHTML = icon('refresh') + 'Clear all ticks'; r.lAdd.innerHTML = icon('plus') + 'Note it';
-  const seg = segmented(r.seg, ['Dream box', 'Lent out'], i => { panels.forEach((p, k) => { p.hidden = k !== i; }); enter(panels[i]); update(); });
-  let draftSrc = 'bank', loanSrc = 'cash', gridSig = '';
+  const seg = segmented(r.seg, ['Dream box', 'Lent out', 'Awards'], i => { panels.forEach((p, k) => { p.hidden = k !== i; }); enter(panels[i]); update(); });
+  let draftSrc = 'bank', loanSrc = 'cash', gridSig = '', editing = false;
+  r.gEdit.addEventListener('click', () => { editing = !editing; update(); if (editing) enter(r.gForm); });
 
   // ── dream ──
   r.gSrc.addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; if (state.goal) { state.goal.src = b.dataset.g; commit(); } else { draftSrc = b.dataset.g; update(); } });
@@ -52,6 +61,7 @@ export default function create(ctx) {
     const res = buildGoal(r.gTarget.value, r.gSteps.value, draftSrc);
     if (!res.ok) return shake(r.gTarget);
     if (r.gTitle.value.trim()) state.goal.title = r.gTitle.value.trim().slice(0, 28);
+    editing = false;
     commit();
   });
   r.gGrid.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (!b) return; if (!toggleGoalCell(+b.dataset.i)) shake(b); });
@@ -74,7 +84,13 @@ export default function create(ctx) {
   function update() {
     r.eye.innerHTML = icon(state.hideBalance ? 'eyeoff' : 'eye');
     const p = seg.get(), g = state.goal;
+    if (p === 2) {
+      const list = achievements();
+      r.aCount.textContent = `${list.filter(x => x.done).length} / ${list.length}`;
+      r.aList.innerHTML = list.map(x => `<div class="award ${x.done ? 'got' : ''}" dir="rtl" lang="ar"><span class="ico">${icon(x.done ? 'trophy' : 'lock')}</span><b>${x.title}</b><small>${x.desc}</small><i style="--p:${x.p.toFixed(3)}"></i></div>`).join('');
+    }
     if (p === 0) {
+      r.gMsg.textContent = motivation();
       const saved = goalSavedTotal(), left = g ? Math.max(0, g.target - saved) : 0, doneN = g ? g.done.filter(Boolean).length : 0;
       const pct = g && g.target ? Math.min(1, saved / g.target) : 0, C = 2 * Math.PI * 54;
       const st = calcMonthStats(curKey()), months = st.gross > 0 && left > 0 ? Math.ceil(left / st.gross) : 0;
@@ -87,11 +103,13 @@ export default function create(ctx) {
       r.gSrc.innerHTML = chipHtml(g ? g.src : draftSrc, 'data-g', `<button class="chip ${(g ? g.src : draftSrc) === 'none' ? 'on' : ''}" data-g="none">Track only</button>`);
       if (g) { if (document.activeElement !== r.gTitle) r.gTitle.value = g.title || ''; if (document.activeElement !== r.gTarget) r.gTarget.value = g.target; if (document.activeElement !== r.gSteps) r.gSteps.value = g.amounts.length; }
       r.gBuild.lastElementChild.textContent = g ? 'Build a new plan' : 'Generate squares';
-      r.gClear.hidden = !g || doneN === 0;
+      r.gEdit.hidden = !g; r.gForm.hidden = !!g && !editing;
+      r.gEdit.innerHTML = icon(editing ? 'check' : 'goal') + (editing ? 'Done' : 'Plan settings');
+      r.gClear.hidden = !g || !editing || doneN === 0;
       const sig = g ? g.amounts.join(',') : '';
       if (sig !== gridSig) { gridSig = sig; r.gGrid.innerHTML = g ? g.amounts.map((v, i) => `<button class="cell num ${g.done[i] ? 'done' : ''}" data-i="${i}">${fmt(v)}</button>`).join('') : ''; }
       else if (g) $$('.cell', r.gGrid).forEach((c, i) => c.classList.toggle('done', !!g.done[i]));
-    } else {
+    } else if (p === 1) {
       r.lTotal.textContent = mask(`${fmt(loansOutstanding())} ₽`);
       r.lSrc.innerHTML = chipHtml(loanSrc, 'data-l');
       const sorted = [...state.loans].sort((a, b) => (a.returned - b.returned) || b.id - a.id);
@@ -104,5 +122,5 @@ export default function create(ctx) {
       }).join('') : '<div class="empty">Nothing lent out right now</div>';
     }
   }
-  return { el: root, update, onShow() { seg.refresh(); gridSig = '\0'; update(); } };
+  return { el: root, update, onShow() { seg.refresh(); editing = false; gridSig = '\0'; update(); } };
 }

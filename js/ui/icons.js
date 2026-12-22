@@ -1,5 +1,7 @@
 // One consistent icon language: 24px grid, 1.8 stroke, round caps. No emoji anywhere in the app.
 const P = {
+  trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0Z"/><path d="M8 6H5a3 3 0 0 0 3.2 4M16 6h3a3 3 0 0 1-3.2 4"/><path d="M12 13v3.5M8.5 20h7M9.5 20c0-2 1-3.5 2.5-3.5s2.500 1.500 2.500 3.500"/>',
+  rates: '<path d="M4 9a8 8 0 0 1 14-3.500L20 8"/><path d="M20 3.500V8h-4.500"/><path d="M20 15a8 8 0 0 1-14 3.500L4 16"/><path d="M4 20.500V16h4.500"/><path d="M10.500 16V8h2.500a2.300 2.300 0 0 1 0 4.600H9M9 14.500h4.500"/>',
   home: '<path d="M3.5 10.8 12 4l8.5 6.8"/><path d="M5.5 9.6V19a1 1 0 0 0 1 1H10v-5.2h4V20h3.5a1 1 0 0 0 1-1V9.6"/>',
   wallet: '<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18a1.5 1.5 0 0 1 1.5 1.5V8"/><rect x="3" y="7.5" width="18" height="12.5" rx="3"/><circle cx="16.5" cy="13.8" r="1.2" fill="currentColor" stroke="none"/>',
   work: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',

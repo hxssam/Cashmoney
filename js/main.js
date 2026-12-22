@@ -11,6 +11,8 @@ import './ui/theme.js';
 import { openSettings } from './ui/settings.js';
 import { initLock } from './ui/lock.js';
 import createHome from './screens/home.js';
+import { refreshApp, updateRates } from './ui/maintenance.js';
+import { freshUnlocks } from './core/achievements.js';
 
 const TABS = [['home', 'Home', 'home'], ['wallet', 'Wallet', 'wallet'], ['work', 'Work', 'work'], ['goals', 'Goals', 'goal']];
 const loaders = { wallet: () => import('./screens/wallet.js'), work: () => import('./screens/work.js'), goals: () => import('./screens/goals.js') };
@@ -65,10 +67,20 @@ addEventListener('resize', () => placeLens(true));
 })();
 
 // ── screens ──
+/** the two header actions live on every screen */
+function headerActions(s) {
+  const act = $('.top .act', s.el); if (!act) return;
+  const up = el(`<button class="ib" data-h="rates" aria-label="Update exchange rates">${icon('rates')}</button>`);
+  const rf = el(`<button class="ib" data-h="refresh" aria-label="Refresh and clear cache">${icon('refresh')}</button>`);
+  act.prepend(up, rf);
+  up.addEventListener('click', () => updateRates(up));
+  rf.addEventListener('click', () => { $('svg', rf).classList.add('spin'); refreshApp().finally(() => $('svg', rf).classList.remove('spin')); });
+}
 async function ensure(name) {
   if (screens[name]) return screens[name];
   const mod = await loaders[name]();
-  const s = mod.default(ctx); screens[name] = s; app.appendChild(s.el); s.update(); return s;
+  if (screens[name]) return screens[name];
+  const s = mod.default(ctx); screens[name] = s; app.appendChild(s.el); headerActions(s); s.update(); return s;
 }
 async function go(name) {
   if (!TABS.some(t => t[0] === name)) name = 'home';
@@ -86,7 +98,18 @@ async function go(name) {
   enter(next.el);
   state.ui.tab2 = name; scheduleSave();
 }
+function celebrate() {
+  const fresh = freshUnlocks(); if (!fresh.length) return;
+  const x = fresh[fresh.length - 1];
+  const box = el(`<button class="celebrate" dir="rtl" lang="ar"><span class="rays"></span><span class="ico">${icon('trophy')}</span><small>إنجاز جديد</small><b></b><em></em></button>`);
+  $('b', box).textContent = x.title; $('em', box).textContent = x.desc;
+  document.body.append(box);
+  anim(box, { opacity: [0, 1], transform: ['translate(-50%,-50%) scale(.6)', 'translate(-50%,-50%) scale(1)'] }, { type: spring, stiffness: 260, damping: 18 });
+  const gone = () => box.remove();
+  box.addEventListener('click', gone); setTimeout(gone, 3600);
+}
 onChange(() => {
+  celebrate();
   if (screens[cur]) screens[cur].update();
   Object.keys(screens).forEach(k => { if (k !== cur) stale.add(k); });
 });
@@ -98,13 +121,14 @@ onChange(() => {
   const i = key.indexOf('-'), y = +key.slice(0, i), m = key.slice(i + 1);
   state.selectedYear = YEARS().includes(y) ? y : YEARS()[0]; state.selectedMonth = MONTHS.includes(m) ? m : 'Jan';
 })();
-screens.home = createHome(ctx); app.appendChild(screens.home.el);
+screens.home = createHome(ctx); app.appendChild(screens.home.el); headerActions(screens.home);
 const start = TABS.some(t => t[0] === state.ui.tab2) ? state.ui.tab2 : 'home';
 (async () => {
   if (start === 'home') { cur = 'home'; navBtns[0].classList.add('on'); screens.home.el.classList.add('on'); screens.home.update(); screens.home.onShow(); requestAnimationFrame(() => { placeLens(true); enter(screens.home.el); }); }
   else { await go(start); placeLens(true); }
   initLock();
   askPersistent();
+  freshUnlocks();
   if (freshStart) readMirror().then(m => { if (m) { replaceState(m, 'before-recover'); toast('Your data was recovered'); } }).catch(() => {});
   if (!storageOk) toast('Storage is blocked — changes will not be saved');
   // idle work: prefetch the other screens, then cloud + service worker
