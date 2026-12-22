@@ -10,7 +10,7 @@ import { mask, maskShort, avatarHtml, setRing } from '../ui/common.js';
 
 export default function create(ctx) {
   const root = el(`<section class="screen" id="s-home">
-    <header class="top rise"><img class="logo" src="icons/logo-192.png" alt="HB" width="40" height="40"><div class="ttl" style="flex:1"><div class="eyebrow" data-r="greet"></div><h1 class="h1" data-r="name" dir="auto"></h1></div>
+    <header class="top rise"><span class="logo" role="img" aria-label="HB"></span><div class="ttl" style="flex:1"><div class="eyebrow" data-r="greet"></div><h1 class="h1" data-r="name" dir="auto"></h1></div>
       <div class="act"><button class="ib" data-r="eye" aria-label="Hide balance"></button><button class="cloudb" data-r="avatar" aria-label="Settings"></button></div></header>
 
     <section class="glass hero rise">
@@ -47,7 +47,7 @@ export default function create(ctx) {
       <div class="dring"><svg viewBox="0 0 64 64"><circle class="tr" cx="32" cy="32" r="27"/><circle class="pg" data-r="gring" cx="32" cy="32" r="27"/></svg><b class="num" data-r="gp">0%</b></div>
       <div class="dinfo"><div class="dhead"><span class="v" data-r="gt" dir="auto"></span><small data-r="gaw"></small></div>
         <div class="dnums"><div><small>Saved</small><b class="v num" data-r="gsaved"></b></div><div><small>Left</small><b class="v num" data-r="gleft"></b></div><div><small>Squares</small><b class="v num" data-r="gsq"></b></div></div></div>
-      <div class="dmsg" data-r="gmsg" dir="rtl" lang="ar"></div>
+      <div class="dmsg" data-r="gmsg"></div>
     </button>
   </section>`);
   const r = {}; $$('[data-r]', root).forEach(n => r[n.dataset.r] = n);

@@ -36,7 +36,7 @@ function setMode(m) {
 function paint() {
   $('[data-av]', node).innerHTML = avatarHtml(96);
   const n = (state.profile.name || '').trim();
-  $('[data-welcome]', node).textContent = n ? (/[؀-ۿ]/.test(n) ? `مرحباً بعودتك، ${n}` : `Welcome back, ${n}`) : 'Welcome back';
+  $('[data-welcome]', node).textContent = n ? `Welcome back, ${n}` : 'Welcome back';
 }
 export function lockNow(auto) {
   if (!node) build();

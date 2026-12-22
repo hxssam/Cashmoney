@@ -1,4 +1,4 @@
-// Dream achievements + daily motivation (Arabic, the user's own language). Pure reading of state.
+// Dream achievements + daily motivation. The app's interface is English only. Pure reading of state.
 import { state } from './store.js';
 import { goalSavedTotal } from './calc.js';
 import { parseNum, fmt } from './util.js';
@@ -18,36 +18,36 @@ export function achievements() {
   const pct = s ? s.saved : 0, T = s ? s.target : 0;
   const goalA = (n, title, desc) => a(`g${n}@${tag}`, title, desc, pct, T ? Math.ceil(T * n / 100) : 0);
   return [
-    a(`first@${tag}`, 'أول خطوة', 'علّم أول مربع في صندوق الحلم', s ? s.done : 0, 1),
-    goalA(10, 'البداية الحقيقية', '10% من هدفك'),
-    a(`sq10@${tag}`, 'العزيمة', '10 مربعات', s ? s.done : 0, 10),
-    goalA(25, 'ربع الطريق', '25% من هدفك'),
-    goalA(50, 'نصف الحلم', '50% من هدفك'),
-    a(`sq25@${tag}`, 'لا يتوقف', '25 مربعًا', s ? s.done : 0, 25),
-    goalA(75, 'اقتربت جدًا', '75% من هدفك'),
-    goalA(90, 'خطوة أخيرة', '90% من هدفك'),
-    goalA(100, 'حققت الحلم', '100% — مبروك'),
-    a('month1', 'شهر في الدفتر', 'أغلق أول شهر', closed, 1),
-    a('month3', 'منظَّم', 'أغلق 3 شهور', closed, 3),
-    a('back1', 'حقك رجع', 'استرجع أول سلفة', back, 1)
+    a(`first@${tag}`, 'First step', 'Tick your first square', s ? s.done : 0, 1),
+    goalA(10, 'Real start', '10% of your goal'),
+    a(`sq10@${tag}`, 'Determined', '10 squares', s ? s.done : 0, 10),
+    goalA(25, 'Quarter way', '25% of your goal'),
+    goalA(50, 'Halfway', '50% of your goal'),
+    a(`sq25@${tag}`, 'Unstoppable', '25 squares', s ? s.done : 0, 25),
+    goalA(75, 'So close', '75% of your goal'),
+    goalA(90, 'Final push', '90% of your goal'),
+    goalA(100, 'Dream done', '100% reached'),
+    a('month1', 'On the books', 'Close 1 month', closed, 1),
+    a('month3', 'Organised', 'Close 3 months', closed, 3),
+    a('back1', 'Money back', 'First loan returned', back, 1)
   ];
 }
 
 export function motivation() {
   const s = goalStats();
-  if (!s) return 'اكتب حلمك أولًا، فالحلم المكتوب يصير هدفًا.';
-  if (s.pct >= 1) return 'وصلت يا حسام. أنت تفعل ما تقوله. ما الحلم التالي؟';
+  if (!s) return 'Write your dream down first. A written dream becomes a goal.';
+  if (s.pct >= 1) return 'You did it, Hossam. What is the next dream?';
   const pool = s.done === 0 ? [
-    'أصعب مربع هو الأول. علّمه اليوم ولو كان صغيرًا.',
-    'لا تنتظر المبلغ الكبير، ابدأ بأصغر مربع.'
+    'The first square is the hardest. Tick it today.',
+    'Do not wait for a big sum. Start with the smallest square.'
   ] : [
-    `باقي ${fmt(s.toNext)} ₽ فقط وتصل إلى ${s.next}%.`,
-    'كل مربع تعلّمه يقرّبك، حتى لو كان صغيرًا.',
-    `قطعت ${Math.round(s.pct * 100)}%. من بدأ لا يعود إلى الصفر.`,
-    'تعب الوردية يذهب، والمربع المعلَّم يبقى.',
-    'الشيف يعرف: الطبخة الجيدة على نار هادئة، وحلمك كذلك.',
-    'لا تقارن نفسك بأحد. قارن اليوم بالأمس.',
-    `${s.done} مربعًا خلفك. الاستسلام الآن يضيّعها.`
+    `Only ${fmt(s.toNext)} ₽ to reach ${s.next}%.`,
+    'Every square brings you closer, even a small one.',
+    `${Math.round(s.pct * 100)}% done. You are not starting from zero.`,
+    'The tired shift passes. The ticked square stays.',
+    'A chef knows: the best dish cooks on low heat.',
+    'Compare today only with yesterday.',
+    `${s.done} squares behind you. Keep them working.`
   ];
   return pool[Math.floor(Date.now() / 86400000) % pool.length];
 }

@@ -203,7 +203,7 @@ export default function create(ctx) {
     const x = state.closedMonths.find(v => v.key === key); if (!x) return;
     const R = v => `${Math.round(v).toLocaleString('en-US')} ₽`;
     const pr = $('#print');
-    pr.innerHTML = `<div class="brand"><img src="icons/logo-192.png" alt=""><div><div style="font-weight:800;font-size:18px">Hossam Pro</div><div style="color:#666;font-size:12px">Generated ${todayStr()}</div></div></div>
+    pr.innerHTML = `<div class="brand"><img src="icons/logo-ink.png" alt=""><div><div style="font-weight:800;font-size:18px">Hossam Pro</div><div style="color:#666;font-size:12px">Generated ${todayStr()}</div></div></div>
       <h1>${esc(x.label)} — Payroll Report</h1><div class="meta">Closed ${x.closedAt ? x.closedAt.slice(0, 10) : todayStr()}</div>
       <table><tr><th>Position</th><td>${esc(x.role)}</td></tr><tr><th>Rate</th><td>${x.rate ? x.rate + ' ₽/hr' : '—'}</td></tr><tr><th>Hours</th><td>${x.hours}</td></tr><tr><th>Shifts</th><td>${x.shifts}</td></tr>
       <tr><th>Gross earnings</th><td>${R(x.gross)}</td></tr><tr><th>${esc(x.payLbl1 || 'Advance')} (day ${x.payDay1 || '—'})</th><td>${R(x.pay1)}</td></tr><tr><th>${esc(x.payLbl2 || 'Salary')} (day ${x.payDay2 || '—'})</th><td>${R(x.pay2)}</td></tr>

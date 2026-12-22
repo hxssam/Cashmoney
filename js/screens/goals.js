@@ -17,7 +17,7 @@ export default function create(ctx) {
 
     <div data-p="0" class="stack" style="margin-top:8px">
       <section class="glass pad rise" data-r="gHero"></section>
-      <div class="dmsg card rise" data-r="gMsg" dir="rtl" lang="ar"></div>
+      <div class="dmsg card rise" data-r="gMsg"></div>
       <button class="btn block rise" data-r="gEdit" style="height:40px" hidden></button>
       <section class="glass sm pad rise" style="display:grid;gap:10px" data-r="gForm">
         <label class="fld"><span>Dream name</span><input class="in" data-r="gTitle" maxlength="28" placeholder="My dream" dir="auto"></label>
@@ -87,7 +87,7 @@ export default function create(ctx) {
     if (p === 2) {
       const list = achievements();
       r.aCount.textContent = `${list.filter(x => x.done).length} / ${list.length}`;
-      r.aList.innerHTML = list.map(x => `<div class="award ${x.done ? 'got' : ''}" dir="rtl" lang="ar"><span class="ico">${icon(x.done ? 'trophy' : 'lock')}</span><b>${x.title}</b><small>${x.desc}</small><i style="--p:${x.p.toFixed(3)}"></i></div>`).join('');
+      r.aList.innerHTML = list.map(x => `<div class="award ${x.done ? 'got' : ''}" ><span class="ico">${icon(x.done ? 'trophy' : 'lock')}</span><b>${x.title}</b><small>${x.desc}</small><i style="--p:${x.p.toFixed(3)}"></i></div>`).join('');
     }
     if (p === 0) {
       r.gMsg.textContent = motivation();

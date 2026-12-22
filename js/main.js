@@ -101,7 +101,7 @@ async function go(name) {
 function celebrate() {
   const fresh = freshUnlocks(); if (!fresh.length) return;
   const x = fresh[fresh.length - 1];
-  const box = el(`<button class="celebrate" dir="rtl" lang="ar"><span class="rays"></span><span class="ico">${icon('trophy')}</span><small>إنجاز جديد</small><b></b><em></em></button>`);
+  const box = el(`<button class="celebrate"><span class="rays"></span><span class="ico">${icon('trophy')}</span><small>NEW AWARD</small><b></b><em></em></button>`);
   $('b', box).textContent = x.title; $('em', box).textContent = x.desc;
   document.body.append(box);
   anim(box, { opacity: [0, 1], transform: ['translate(-50%,-50%) scale(.6)', 'translate(-50%,-50%) scale(1)'] }, { type: spring, stiffness: 260, damping: 18 });
