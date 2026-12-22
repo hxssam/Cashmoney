@@ -409,6 +409,35 @@ button.dream{margin-top:10px;display:grid;grid-template-columns:64px minmax(0,1f
 .agroups{justify-content:space-between;flex-wrap:nowrap}
 .agroups .chip{padding:0 11px}
 
+/* ── dream box: real notes ── */
+.n5000{--note:#e0705c}.n2000{--note:#4f8fe0}.n1000{--note:#2fb3a3}.n500{--note:#a97be0}.n200{--note:#8fae45}.n100{--note:#c19a63}.n50{--note:#7f93b8}.nfx{--note:#3faa63}
+.cells.notes{grid-template-columns:repeat(auto-fill,minmax(54px,1fr))}
+.cells.notes .cell{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--note) 45%,transparent)}
+.cells.notes .cell.done{background:linear-gradient(145deg,color-mix(in srgb,var(--note) 82%,#fff),var(--note) 55%,color-mix(in srgb,var(--note) 78%,#000));color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 6px 14px -8px var(--note)}
+.invhd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+.invhd b{font-size:13px;font-weight:800}
+.inv{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}
+.inv .tag{padding:7px 9px;border-radius:13px;min-width:0;background:color-mix(in srgb,var(--note) 17%,transparent);box-shadow:inset 3px 0 0 var(--note)}
+.inv b{display:block;font-size:13.5px;font-weight:800;white-space:nowrap}
+.inv em{font-style:normal;color:var(--ink2)}
+.inv small{display:block;font-size:10.5px;font-weight:700;color:var(--ink3)}
+.btn:disabled{opacity:.45;pointer-events:none}
+.picker{display:grid;gap:10px}
+.picklist{display:grid;gap:6px}
+.pick{display:grid;grid-template-columns:62px minmax(0,1fr) 122px;gap:9px;align-items:center;padding:6px 8px;border-radius:14px;background:var(--glass-in);box-shadow:inset 0 0 0 1px var(--line)}
+.pick.on{box-shadow:inset 0 0 0 1.5px var(--a1)}
+.pick img{width:62px;height:27px;object-fit:cover;border-radius:5px}
+.fxtag{display:grid;place-items:center;width:62px;height:27px;border-radius:5px;font-size:11px;font-weight:800;background:linear-gradient(145deg,#5cc27e,#2f8a50);color:#fff}
+.pick .who{display:grid;min-width:0}
+.pick .who b{font-size:13.5px;font-weight:800;white-space:nowrap}
+.pick .who small{font-size:10.5px;font-weight:700;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.picker>.btn{position:sticky;bottom:0}
+.picker>.btn:disabled{opacity:1;background:var(--sheet);color:var(--ink3);box-shadow:inset 0 0 0 1px var(--line)}
+.ask{display:grid;gap:7px;padding:10px 12px;border-radius:14px;background:var(--glass-in)}
+.ask[hidden]{display:none}
+.ask b{font-size:13px;font-weight:800;line-height:1.4}
+.picker [hidden]{display:none}
+
 @media (prefers-reduced-motion:reduce){
   .bg i{animation:none}
   *{transition-duration:.01ms!important}

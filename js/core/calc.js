@@ -1,7 +1,8 @@
 // Business logic (money movement, payroll, loans, goal). Ported from the legacy app; DOM code removed.
 import { RUB_DENOMS } from './data.js';
 import { parseNum, sumNotes, breakdownAmt, todayStr } from './util.js';
-import { state, commit, curKey, curMonth, MKEYS, scheduleSave } from './store.js';
+import { state, commit, curKey, curMonth, MKEYS } from './store.js';
+import { boxValue, emptyBox } from './box.js';
 
 export const ACC_KEYS = ['cash', 'bank', 'plus'];
 export const ACC_NAME = { cash: 'Cash', bank: 'Bank', plus: 'Extra' };
@@ -19,7 +20,7 @@ export function calcMonthStats(mKey) {
   return { hours, shifts, gross, remaining: gross - paid, paid };
 }
 export const loansOutstanding = () => state.loans.filter(l => !l.returned).reduce((a, l) => a + parseNum(l.amount), 0);
-export function goalSavedTotal() { const g = state.goal; return !g ? 0 : g.amounts.reduce((a, v, i) => a + (g.done[i] ? v : 0), 0); }
+export function goalSavedTotal() { const g = state.goal; return !g ? 0 : g.box ? boxValue(g.box) : (g.amounts || []).reduce((a, v, i) => a + (g.done[i] ? v : 0), 0); }
 export const cashTotal = () => RUB_DENOMS.reduce((a, d) => a + d * parseNum(state.rubNotes[d]), 0);
 export function accBalance(k) { return k === 'cash' ? cashTotal() : parseNum(state.accounts[k === 'bank' ? 'bank' : 'plus']); }
 
@@ -39,9 +40,9 @@ export function totals() {
   let unpaid = 0;
   MKEYS().forEach(m => { unpaid += calcMonthStats(m).remaining; });
   const loansOut = loansOutstanding();
-  const goalPot = (state.goal && state.goal.src !== 'none') ? goalSavedTotal() : 0;
-  const rub = cash + bank + plus + goalPot;
-  const now = rub + fx;
+  const goalPot = (state.goal && (state.goal.box || state.goal.src !== 'none')) ? goalSavedTotal() : 0;
+  const rub = cash + bank + plus;
+  const now = rub + fx + goalPot;
   const proj = now + unpaid - loansOut;
   const usdRub = parseNum(state.rates.usdRub) || 80.53, usdEgp = parseNum(state.rates.usdEgp) || 56.12;
   const usd = proj / usdRub;
@@ -80,90 +81,71 @@ export function moveAccount(k, delta) {
   return true;
 }
 
-// ---- loans ----
-export function addLoan(name, amount, src) {
+// ---- loans ----  cash moves only as the notes YOU chose (items: [{denom, n}])
+const haveNotes = items => items.every(i => parseNum(state.rubNotes[i.denom]) >= i.n);
+const shiftNotes = (items, sign) => items.forEach(i => { state.rubNotes[i.denom] = Math.max(0, parseNum(state.rubNotes[i.denom]) + sign * i.n); });
+const sumItems = items => items.reduce((a, i) => a + i.denom * i.n, 0);
+const keep = items => items.map(i => ({ denom: i.denom, n: i.n }));
+
+export function addLoan(name, amount, src, notes) {
   amount = parseNum(amount);
   if (!(amount > 0)) return { ok: false, why: 'amount' };
-  if (!moveAccount(src, -amount)) return { ok: false, why: 'funds' };
+  if (src === 'cash') {
+    if (!notes || sumItems(notes) !== amount) return { ok: false, why: 'notes' };
+    if (!haveNotes(notes)) return { ok: false, why: 'funds' };
+    shiftNotes(notes, -1);
+  } else if (accBalance(src) < amount || !moveAccount(src, -amount)) return { ok: false, why: 'funds' };
   const nm = String(name || '').trim().slice(0, 24) || '—';
-  state.loans.push({ id: Date.now(), name: nm, amount, src, date: todayStr(), returned: false });
+  const loan = { id: Date.now(), name: nm, amount, src, date: todayStr(), returned: false };
+  if (src === 'cash') loan.notes = keep(notes);
+  state.loans.push(loan);
   commit();
   return { ok: true, name: nm, amount };
 }
-export function returnLoan(id, to) {
+export function returnLoan(id, to, notes) {
   const l = state.loans.find(x => x.id === id);
-  if (!l || l.returned) return;
-  moveAccount(to, parseNum(l.amount));
+  if (!l || l.returned) return false;
+  if (to === 'cash') { if (!notes || sumItems(notes) !== parseNum(l.amount)) return false; shiftNotes(notes, 1); l.backNotes = keep(notes); }
+  else moveAccount(to, parseNum(l.amount));
   l.returned = true; l.returnedTo = to; l.returnDate = todayStr();
   commit();
+  return true;
 }
-export function unreturnLoan(id) {
+/** returns 'notes' when the app needs to know which cash notes to remove */
+export function unreturnLoan(id, notes) {
   const l = state.loans.find(x => x.id === id);
-  if (!l || !l.returned) return;
-  if (!moveAccount(l.returnedTo || 'bank', -parseNum(l.amount))) return false;
-  l.returned = false; delete l.returnedTo; delete l.returnDate;
+  if (!l || !l.returned) return false;
+  const from = l.returnedTo || 'bank';
+  if (from === 'cash') {
+    const use = notes || (l.backNotes && haveNotes(l.backNotes) ? l.backNotes : null);
+    if (!use) return 'notes';
+    if (sumItems(use) !== parseNum(l.amount) || !haveNotes(use)) return false;
+    shiftNotes(use, -1);
+  } else moveAccount(from, -parseNum(l.amount));
+  l.returned = false; delete l.returnedTo; delete l.returnDate; delete l.backNotes;
   commit();
   return true;
 }
 export function deleteLoan(id) {
   const l = state.loans.find(x => x.id === id);
-  if (l && !l.returned) moveAccount(l.src || 'cash', parseNum(l.amount)); // money never came back: put it back where it came from
+  if (l && !l.returned) { // money never came back: put it back where it came from
+    if (l.notes) shiftNotes(l.notes, 1); else moveAccount(l.src || 'cash', parseNum(l.amount));
+  }
   state.loans = state.loans.filter(x => x.id !== id);
   commit();
 }
 
-// ---- dream goal ----
-export const GOAL_STEPS = [50, 100, 200, 300, 500, 700, 1000, 1500, 2000, 2500, 3000, 4000, 5000, 6000, 7000, 8000, 10000, 15000];
-// varied amounts that add up to exactly the target, like the engraved box
-export function planAmounts(target, n) {
-  const avg = target / n;
-  const pool = GOAL_STEPS.filter(v => v <= avg * 2.2 && v >= avg / 6);
-  const base = pool.length ? pool : [Math.max(50, Math.round(avg / 50) * 50)];
-  let out = Array.from({ length: n }, () => base[Math.floor(Math.random() * base.length)]);
-  let sum = out.reduce((a, b) => a + b, 0);
-  let guard = 0;
-  while (sum !== target && guard++ < 6000) {
-    const i = Math.floor(Math.random() * n), diff = target - sum;
-    const step = Math.min(Math.abs(diff), 50 + Math.floor(Math.random() * 500));
-    const rounded = Math.max(50, Math.round(step / 50) * 50);
-    if (diff > 0) { out[i] += rounded; sum += rounded; }
-    else if (out[i] - rounded >= 50) { out[i] -= rounded; sum -= rounded; }
-  }
-  if (sum !== target) out[0] += target - sum;
-  return out.map(v => Math.max(50, v));
-}
-export function buildGoal(target, n, draftSrc) {
+// ---- dream goal ---- (the notes themselves live in box.js)
+export function setGoal(target, title) {
   target = Math.round(parseNum(target) || 0);
-  n = Math.round(parseNum(n) || 0);
   if (target < 500) return { ok: false, why: 'target' };
-  if (!(n > 0)) n = Math.min(200, Math.max(20, Math.round(target / 5000)));
-  n = Math.min(400, Math.max(4, n));
-  const src = state.goal ? state.goal.src : draftSrc;
-  const amounts = planAmounts(target, n);
-  state.goal = { title: (state.goal && state.goal.title) || 'My dream', target, amounts, done: amounts.map(() => false), src: src || 'bank', created: todayStr() };
+  const g = state.goal;
+  if (g) g.target = target; // never touches the notes already saved
+  else state.goal = { title: 'My dream', target, box: emptyBox(), mix: 'mix', amounts: [], done: [], src: 'box', created: todayStr() };
+  if (title) state.goal.title = String(title).slice(0, 28);
   commit();
   return { ok: true };
 }
-export function toggleGoalCell(i) {
-  const g = state.goal; if (!g) return false;
-  const amt = parseNum(g.amounts[i]);
-  if (!g.done[i]) {
-    if (g.src !== 'none' && !moveAccount(g.src, -amt)) return false;
-    g.done[i] = true;
-  } else {
-    if (g.src !== 'none') moveAccount(g.src, amt);
-    g.done[i] = false;
-  }
-  commit();
-  return true;
-}
-export function resetGoalProgress() {
-  const g = state.goal; if (!g) return;
-  if (g.src !== 'none') { const back = goalSavedTotal(); if (back) moveAccount(g.src, back); }
-  g.done = g.amounts.map(() => false);
-  commit();
-}
-export function setGoalSrc(k, draft) { if (!state.goal) { draft.src = k; } else { state.goal.src = k; scheduleSave(); } }
 
 // ---- payroll: YOU place the money. Typing an amount never moves anything. ----
 // pay{sl} = amount received · rc{sl} = notes you took · bk{sl} = part you put in Bank · ap{sl} = what is already applied

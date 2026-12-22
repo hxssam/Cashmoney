@@ -19,11 +19,12 @@ export default function create(ctx) {
       <div class="sub num" data-r="sub"></div>
       <div class="ringrow">
         <div class="ring"><svg viewBox="0 0 128 128"><circle class="trk" cx="64" cy="64" r="52"/>
-          <circle data-r="r0" cx="64" cy="64" r="52" stroke="#7cf5d2"/><circle data-r="r1" cx="64" cy="64" r="52" stroke="#6bb6ff"/><circle data-r="r2" cx="64" cy="64" r="52" stroke="#b48cff"/></svg>
+          <circle data-r="r0" cx="64" cy="64" r="52" stroke="#7cf5d2"/><circle data-r="r1" cx="64" cy="64" r="52" stroke="#6bb6ff"/><circle data-r="r3" cx="64" cy="64" r="52" stroke="#ff7fa3"/><circle data-r="r2" cx="64" cy="64" r="52" stroke="#b48cff"/></svg>
           <div class="mid">Mix</div></div>
         <div class="legend">
           <div class="lg"><i style="background:#7cf5d2"></i><small>Rubles</small><b class="v num" data-r="l0"></b></div>
           <div class="lg"><i style="background:#6bb6ff"></i><small>Foreign cash</small><b class="v num" data-r="l1"></b></div>
+          <div class="lg"><i style="background:#ff7fa3"></i><small>Dream box</small><b class="v num" data-r="l3"></b></div>
           <div class="lg"><i style="background:#b48cff"></i><small>Salary due</small><b class="v num" data-r="l2"></b></div>
         </div>
       </div>
@@ -46,14 +47,14 @@ export default function create(ctx) {
     <button class="glass sm rise dream" data-go="goals">
       <div class="dring"><svg viewBox="0 0 64 64"><circle class="tr" cx="32" cy="32" r="27"/><circle class="pg" data-r="gring" cx="32" cy="32" r="27"/></svg><b class="num" data-r="gp">0%</b></div>
       <div class="dinfo"><div class="dhead"><span class="v" data-r="gt" dir="auto"></span><small data-r="gaw"></small></div>
-        <div class="dnums"><div><small>Saved</small><b class="v num" data-r="gsaved"></b></div><div><small>Left</small><b class="v num" data-r="gleft"></b></div><div><small>Squares</small><b class="v num" data-r="gsq"></b></div></div></div>
+        <div class="dnums"><div><small>Saved</small><b class="v num" data-r="gsaved"></b></div><div><small>Left</small><b class="v num" data-r="gleft"></b></div><div><small>Notes</small><b class="v num" data-r="gsq"></b></div></div></div>
       <div class="dmsg" data-r="gmsg"></div>
     </button>
   </section>`);
   const r = {}; $$('[data-r]', root).forEach(n => r[n.dataset.r] = n);
   r.eye.innerHTML = icon('eye');
   r.bars.innerHTML = Array.from({ length: 31 }, (_, i) => `<i class="z" style="--i:${i}"></i>`).join('');
-  const circles = [r.r0, r.r1, r.r2];
+  const circles = [r.r0, r.r1, r.r3, r.r2];
   r.eye.addEventListener('click', ctx.togglePrivacy);
   const drawCloud = () => { r.avatar.dataset.s = cloud.pending ? 'wait' : cloud.status === 'on' ? 'on' : 'off'; };
   drawCloud(); cloud.listeners.add(drawCloud);
@@ -81,8 +82,8 @@ export default function create(ctx) {
     const hid = state.hideBalance;
     if (hid) { r.big.textContent = '••••••'; fit(r.big); } else countTo(r.big, Math.round(t.proj), v => `${fmt(v)} ₽`, () => fit(r.big));
     r.sub.textContent = hid ? ' ' : `≈ $${fmt(t.usd, 0)}  ·  ${fmt(t.egp, 0)} EGP`;
-    setRing(circles, [t.rub, t.fx, t.unpaid]);
-    r.l0.textContent = R(t.rub); r.l1.textContent = R(t.fx); r.l2.textContent = R(t.unpaid);
+    setRing(circles, [t.rub, t.fx, t.goalPot, t.unpaid]);
+    r.l0.textContent = R(t.rub); r.l1.textContent = R(t.fx); r.l2.textContent = R(t.unpaid); r.l3.textContent = R(t.goalPot);
     const gs = goalStats();
     Object.entries({ cash: t.cash, bank: t.bank, plus: t.plus, fx: t.fx, goalPot: gs ? gs.saved : 0, loansOut: t.loansOut }).forEach(([k, v]) => { tv[k].textContent = k === 'loansOut' && v ? '− ' + RS(v) : RS(v); });
     const key = curKey(), m = state.months[key], st = t.month;
@@ -102,7 +103,7 @@ export default function create(ctx) {
     r.gring.style.strokeDasharray = C; r.gring.style.strokeDashoffset = C * (1 - (gs ? gs.pct : 0));
     r.gt.textContent = g ? (g.title || 'My dream') : 'Set your dream';
     r.gaw.textContent = `${aw.filter(x => x.done).length}/${aw.length} awards`;
-    r.gsaved.textContent = gs ? RS(gs.saved) : '—'; r.gleft.textContent = gs ? RS(gs.left) : '—'; r.gsq.textContent = gs ? `${gs.done}/${gs.total}` : '—';
+    r.gsaved.textContent = gs ? RS(gs.saved) : '—'; r.gleft.textContent = gs ? RS(gs.left) : '—'; r.gsq.textContent = gs ? String(gs.done) : '—';
     r.gmsg.textContent = motivation();
   }
   return { el: root, update, onShow() { requestAnimationFrame(() => fit(r.big)); } };

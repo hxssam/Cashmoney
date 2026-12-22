@@ -1,12 +1,14 @@
 // Awards + daily motivation. The app's interface is English only. Pure reading of state.
 import { state } from './store.js';
 import { goalSavedTotal, calcMonthStats, totals } from './calc.js';
+import { noteCount, planSquares } from './box.js';
 import { parseNum, fmt } from './util.js';
 
 export function goalStats() {
   const g = state.goal; if (!g) return null;
   const saved = goalSavedTotal(), target = parseNum(g.target), pct = target ? Math.min(1, saved / target) : 0;
-  const done = g.done.filter(Boolean).length, total = g.amounts.length;
+  const done = g.box ? noteCount(g.box) : g.done.filter(Boolean).length;
+  const total = g.box ? done + planSquares(target - saved, g.mix).length : g.amounts.length;
   const step = [1, 5, 10, 15, 25, 35, 50, 65, 75, 85, 90, 100].find(s => pct * 100 < s) || 100;
   return { saved, target, pct, left: Math.max(0, target - saved), done, total, next: step, toNext: Math.max(0, Math.ceil(target * step / 100 - saved)) };
 }
@@ -26,7 +28,7 @@ function career() {
   return { earned, months, adv, sal, full };
 }
 
-export const GROUPS = [['dream', 'Dream'], ['squares', 'Squares'], ['saved', 'Saved'], ['work', 'Work'], ['more', 'More']];
+export const GROUPS = [['dream', 'Dream'], ['squares', 'Notes'], ['saved', 'Saved'], ['work', 'Work'], ['more', 'More']];
 const short = n => (n >= 1e6 ? n / 1e6 + 'M' : n >= 1000 ? n / 1000 + 'k' : String(n));
 
 export function achievements() {
@@ -41,8 +43,8 @@ export function achievements() {
     .forEach(([n, name]) => a('dream', `g${n}@${tag}`, name, `${n}% of your goal`, saved, T ? Math.ceil(T * n / 100) : 0, n === 100 ? 'trophy' : 'goal'));
 
   [[1, 'First step'], [5, 'Habit seed'], [10, 'Determined'], [20, 'Steady hand'], [30, 'Thirty strong'], [50, 'Half century'], [75, 'Relentless'], [100, 'Centurion'], [150, 'Iron will'], [200, 'Two hundred'], [300, 'Unstoppable']]
-    .filter(([n]) => !cells || n < cells).forEach(([n, name]) => a('squares', `sq${n}@${tag}`, name, n === 1 ? 'Tick 1 square' : `Tick ${n} squares`, ticks, n, 'check'));
-  a('squares', `sqall@${tag}`, 'Full board', 'Tick every square', ticks, cells, 'trophy');
+    .filter(([n]) => !cells || n < cells).forEach(([n, name]) => a('squares', `sq${n}@${tag}`, name, n === 1 ? '1 note in the box' : `${n} notes in the box`, ticks, n, 'check'));
+  a('squares', `sqall@${tag}`, 'Full board', 'Fill the whole box', saved, T, 'trophy');
 
   [[5e3, 'Seed'], [1e4, 'Sprout'], [25e3, 'Root'], [5e4, 'Branch'], [1e5, 'Six figures'], [15e4, 'Builder'], [25e4, 'Quarter million'], [35e4, 'Heavyweight'], [5e5, 'Half million'], [65e4, 'Elite'], [75e4, 'Almost there'], [1e6, 'Millionaire']]
     .forEach(([n, name]) => a('saved', `sv${n}`, name, `${short(n)} ₽ in the box`, saved, n, 'spark'));
@@ -67,17 +69,17 @@ export function motivation() {
   if (!s) return 'Write your dream down first. A written dream becomes a goal.';
   if (s.pct >= 1) return 'You did it, Hossam. What is the next dream?';
   const pool = s.done === 0 ? [
-    'The first square is the hardest. Tick it today.',
-    'Do not wait for a big sum. Start with the smallest square.'
+    'The first note is the hardest. Put it in today.',
+    'Do not wait for a big sum. Start with the smallest note.'
   ] : [
     `Only ${fmt(s.toNext)} ₽ to reach ${s.next}%.`,
-    'Every square brings you closer, even a small one.',
+    'Every note brings you closer, even a small one.',
     `${Math.round(s.pct * 100)}% done. You are not starting from zero.`,
-    'The tired shift passes. The ticked square stays.',
+    'The tired shift passes. The saved note stays.',
     'A chef knows: the best dish cooks on low heat.',
     'Compare today only with yesterday.',
-    `${s.done} squares behind you. Keep them working.`,
-    'Mise en place: prepare one square before the rush.',
+    `${s.done} notes behind you. Keep them working.`,
+    'Mise en place: save one note before the rush.',
     'Great dishes and great dreams are built layer by layer.',
     'Small and often beats big and someday.'
   ];

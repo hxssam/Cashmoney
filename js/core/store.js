@@ -78,6 +78,9 @@ if (!st.months[k].times) st.months[k].times = {};
 }));
 if (!Array.isArray(st.loans)) st.loans = [];
 if (st.goal && typeof st.goal !== 'object') st.goal = null;
+// an old plan with nothing ticked has nothing to count: it becomes a note box straight away
+if (st.goal && !st.goal.box && !(st.goal.done || []).some(Boolean)) Object.assign(st.goal, { box: { rub: {}, fx: [] }, amounts: [], done: [], src: 'box' });
+if (st.goal && st.goal.box) { const b = st.goal.box; b.rub = b.rub || {}; if (!Array.isArray(b.fx)) b.fx = []; }
 if (!Array.isArray(st.closedMonths)) st.closedMonths = [];
 if (!st.payLayoutV2) {
 MKEYS(st).forEach(m => { const x = st.months[m]; if (parseNum(x.payDay1) > parseNum(x.payDay2)) { [x.payDay1, x.payDay2] = [x.payDay2, x.payDay1]; [x.pay1, x.pay2] = [x.pay2, x.pay1]; } });
