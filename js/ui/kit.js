@@ -53,11 +53,8 @@ export function fit(node, min = .55) {
 export function shake(node) { if (!node) return; node.classList.remove('shake'); void node.offsetWidth; node.classList.add('shake'); }
 
 // ── toast ──
-export function toast(msg) {
-  const host = $('#toasts'); if (!host) return;
-  const t = el(`<div class="toast"></div>`); t.textContent = msg; host.appendChild(t);
-  anim(t, { opacity: [0, 1], transform: ['translateY(14px) scale(.94)', 'translateY(0) scale(1)'] }, SPRING);
-  setTimeout(() => { anim(t, { opacity: [1, 0], transform: ['translateY(0)', 'translateY(8px)'] }, { duration: .25 }).finished.then(() => t.remove()); }, 2300);
+export function toast(msg, extra) {
+  import('./island.js').then(m => m.island({ title: msg, ...extra }));
 }
 
 // ── segmented control with a spring lens ──

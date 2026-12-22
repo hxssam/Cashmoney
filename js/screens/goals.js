@@ -5,7 +5,7 @@ import { parseNum, fmt, esc, shortDate } from '../core/util.js';
 import { icon } from '../ui/icons.js';
 import { $, $$, el, countTo, fit, segmented, toast, shake, enter } from '../ui/kit.js';
 import { mask, confirmBox } from '../ui/common.js';
-import { achievements, motivation } from '../core/achievements.js';
+import { achievements, motivation, goalStats, GROUPS } from '../core/achievements.js';
 
 const ACC_ICON = { cash: 'cash', bank: 'bank', plus: 'spark' };
 const chipHtml = (sel, attr, extra = '') => ACC_KEYS.map(k => `<button class="chip ${k === sel ? 'on' : ''}" ${attr}="${k}">${icon(ACC_ICON[k])}${ACC_NAME[k]}</button>`).join('') + extra;
@@ -40,7 +40,8 @@ export default function create(ctx) {
     </div>
 
     <div data-p="2" class="stack" style="margin-top:8px" hidden>
-      <section class="glass pad rise" style="padding:12px 14px"><div class="eyebrow">Awards</div><div class="big num v" data-r="aCount" style="font-size:30px;font-weight:800;margin-top:2px"></div></section>
+      <section class="glass pad rise" style="padding:11px 14px;display:flex;align-items:center;gap:14px"><div class="num v" data-r="aCount" style="font-size:27px;font-weight:800;letter-spacing:-.03em;flex:none"></div><div style="min-width:0"><div class="eyebrow">Next award</div><div class="v" data-r="aNext" style="font-size:13px;font-weight:800;margin-top:2px"></div></div></section>
+      <div class="chips agroups rise" data-r="aCats"></div>
       <div class="awards rise" data-r="aList"></div>
     </div>
   </section>`);
@@ -49,7 +50,8 @@ export default function create(ctx) {
   r.eye.addEventListener('click', ctx.togglePrivacy);
   r.gBuild.innerHTML = icon('spark') + '<span>Generate squares</span>'; r.gClear.innerHTML = icon('refresh') + 'Clear all ticks'; r.lAdd.innerHTML = icon('plus') + 'Note it';
   const seg = segmented(r.seg, ['Dream box', 'Lent out', 'Awards'], i => { panels.forEach((p, k) => { p.hidden = k !== i; }); enter(panels[i]); update(); });
-  let draftSrc = 'bank', loanSrc = 'cash', gridSig = '', editing = false;
+  let draftSrc = 'bank', loanSrc = 'cash', gridSig = '', editing = false, group = 'dream';
+  r.aCats.addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (b) { group = b.dataset.cat; update(); enter(r.aList); } });
   r.gEdit.addEventListener('click', () => { editing = !editing; update(); if (editing) enter(r.gForm); });
 
   // ── dream ──
@@ -64,7 +66,13 @@ export default function create(ctx) {
     editing = false;
     commit();
   });
-  r.gGrid.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (!b) return; if (!toggleGoalCell(+b.dataset.i)) shake(b); });
+  r.gGrid.addEventListener('click', e => {
+    const b = e.target.closest('[data-i]'); if (!b) return;
+    const i = +b.dataset.i, was = !!state.goal.done[i];
+    if (!toggleGoalCell(i)) return shake(b);
+    const s = goalStats();
+    if (!was) toast(`+${fmt(state.goal.amounts[i])} ₽ to your dream`, { icon: 'goal', sub: `${s.done}/${s.total} squares · ${fmt(s.left)} ₽ left`, end: `${Math.round(s.pct * 100)}%` });
+  });
   r.gClear.addEventListener('click', async () => { if (await confirmBox({ title: 'Clear every tick?', msg: 'The money goes back to your account.', ok: 'Clear', danger: true })) resetGoalProgress(); });
 
   // ── loans ──
@@ -85,9 +93,12 @@ export default function create(ctx) {
     r.eye.innerHTML = icon(state.hideBalance ? 'eyeoff' : 'eye');
     const p = seg.get(), g = state.goal;
     if (p === 2) {
-      const list = achievements();
-      r.aCount.textContent = `${list.filter(x => x.done).length} / ${list.length}`;
-      r.aList.innerHTML = list.map(x => `<div class="award ${x.done ? 'got' : ''}" ><span class="ico">${icon(x.done ? 'trophy' : 'lock')}</span><b>${x.title}</b><small>${x.desc}</small><i style="--p:${x.p.toFixed(3)}"></i></div>`).join('');
+      const list = achievements(), got = list.filter(x => x.done).length;
+      r.aCount.textContent = `${got}/${list.length}`;
+      const next = list.filter(x => !x.done && x.p < 1).sort((a, b) => b.p - a.p)[0];
+      r.aNext.textContent = next ? `${next.title} · ${next.desc} · ${Math.floor(next.p * 100)}%` : 'All unlocked';
+      r.aCats.innerHTML = GROUPS.map(([k, label]) => `<button class="chip ${k === group ? 'on' : ''}" data-cat="${k}">${label}</button>`).join('');
+      r.aList.innerHTML = list.filter(x => x.group === group).map(x => `<div class="award ${x.done ? 'got' : ''}"><span class="ico">${icon(x.done ? x.icon : 'lock')}</span><b>${x.title}</b><small>${x.desc}</small><i style="--p:${x.p.toFixed(3)}"></i></div>`).join('');
     }
     if (p === 0) {
       r.gMsg.textContent = motivation();

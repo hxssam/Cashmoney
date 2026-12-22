@@ -84,7 +84,7 @@ svg{display:block;flex:none}
 
 /* ── App frame ── */
 #app{position:relative;z-index:1;max-width:560px;margin:0 auto}
-.screen{display:none;padding:calc(var(--safe-t) + 8px) 14px calc(var(--nav-space) + 2px)}
+.screen{display:none;padding:max(16px,calc(var(--safe-t) + 8px)) 14px calc(var(--nav-space) + 2px)}
 .screen.on{display:block}
 
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px 8px;min-height:42px}
@@ -299,8 +299,6 @@ button.notebtn:active .note{transform:scale(.94) rotate(-1.5deg)}
 .sheet .sh-bd{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:8px 18px calc(22px + var(--safe-b));display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-content:start}
 
 /* ── Toast ── */
-#toasts{position:fixed;left:0;right:0;bottom:calc(var(--nav-h) + var(--nav-gap) + 12px);z-index:80;display:grid;justify-items:center;gap:8px;pointer-events:none;padding:0 16px}
-.toast{max-width:100%;padding:11px 17px;border-radius:999px;font-size:13px;font-weight:800;letter-spacing:-.01em;background:var(--toast);color:var(--ink);box-shadow:var(--rim),0 16px 36px -12px rgba(0,0,0,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* ── Lock ── */
 #lock{position:fixed;inset:0;z-index:100;display:grid;align-content:center;justify-items:center;gap:20px;padding:30px 20px;background:var(--bg);overflow:auto}
@@ -344,7 +342,7 @@ select.in{padding-right:30px}
 #print{display:none}
 @media print{
   body{background:#fff;color:#111}
-  #app,.nav,.bg,#toasts,#lock,.sheet,.sheet-back{display:none!important}
+  #app,.nav,.bg,.island,.topcap,#lock,.sheet,.sheet-back{display:none!important}
   #print{display:block;font-family:'Manrope',system-ui,sans-serif;color:#111;padding:8mm}
   #print h1{font-size:26px;letter-spacing:-.03em;margin:0 0 4px}
   #print .meta{color:#666;font-size:12px;margin-bottom:22px}
@@ -392,13 +390,24 @@ button.dream{margin-top:10px;display:grid;grid-template-columns:64px minmax(0,1f
 .award i{display:block;width:100%;height:4px;border-radius:9px;background:var(--fill2) linear-gradient(var(--a1),var(--a1)) right/calc(var(--p)*100%) 100% no-repeat}
 .award.got{background:var(--tile);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--amber) 55%,transparent)}
 .award.got .ico{background:linear-gradient(145deg,#ffe3b0,#f0a94e);color:#3a2408}
-.celebrate{position:fixed;left:50%;top:46%;z-index:90;width:min(280px,82vw);display:grid;justify-items:center;gap:6px;padding:22px 18px;border-radius:28px;background:var(--toast);color:var(--ink);box-shadow:var(--rim),0 30px 80px -20px rgba(0,0,0,.75);transform:translate(-50%,-50%);overflow:hidden;text-align:center}
-.celebrate .ico{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#ffe3b0,#f0a94e);color:#3a2408;position:relative}
-.celebrate .ico svg{width:30px;height:30px}
-.celebrate small{font-size:11px;font-weight:800;color:var(--amber);position:relative}
-.celebrate b{font-size:22px;position:relative}
-.celebrate em{font-style:normal;font-size:12.5px;font-weight:600;color:var(--ink3);position:relative}
-.celebrate .rays{position:absolute;inset:-60%;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--amber) 14%,transparent) 0 9deg,transparent 9deg 22deg);-webkit-mask:radial-gradient(closest-side,#000,transparent 75%);mask:radial-gradient(closest-side,#000,transparent 75%);animation:spin 14s linear infinite}
+/* island-style notification */
+.island{position:fixed;left:50%;top:calc(var(--safe-t) + 6px);z-index:95;width:min(370px,calc(100vw - 20px));min-height:62px;display:flex;align-items:center;gap:12px;padding:10px 18px 10px 12px;border-radius:34px;background:#000;color:#fff;text-align:left;transform:translateX(-50%);transform-origin:50% 0;box-shadow:0 0 0 1px rgba(255,255,255,.1),0 22px 44px -16px rgba(0,0,0,.75)}
+.island[hidden]{display:none}
+.is-ico{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;background:rgba(124,245,210,.16);color:#7cf5d2}
+.is-ico svg{width:20px;height:20px}
+.island.gold .is-ico{background:linear-gradient(145deg,#ffe3b0,#f0a94e);color:#3a2408}
+.is-txt{display:grid;gap:1px;min-width:0;flex:1}
+.is-txt b{font-size:13.5px;font-weight:800;line-height:1.3}
+.is-txt small{font-size:11.5px;font-weight:600;color:rgba(255,255,255,.62)}
+.is-txt small[hidden],.is-end[hidden]{display:none}
+.is-end{font-size:14px;font-weight:800;color:#7cf5d2;white-space:nowrap;flex:none}
+.island.gold .is-end{color:#ffd29a}
+
+/* opaque strip at the very top: stops iOS 26/27 from frosting the header */
+.topcap{position:fixed;left:0;right:0;top:0;height:max(12px,calc(var(--safe-t) + 4px));background-color:var(--bgtop);z-index:30}
+.topcap::after{content:"";position:absolute;left:0;right:0;top:100%;height:10px;background:linear-gradient(var(--bgtop),transparent);pointer-events:none}
+.agroups{justify-content:space-between;flex-wrap:nowrap}
+.agroups .chip{padding:0 11px}
 
 @media (prefers-reduced-motion:reduce){
   .bg i{animation:none}

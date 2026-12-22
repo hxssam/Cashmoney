@@ -13,6 +13,7 @@ import { initLock } from './ui/lock.js';
 import createHome from './screens/home.js';
 import { refreshApp, updateRates } from './ui/maintenance.js';
 import { freshUnlocks } from './core/achievements.js';
+import { island } from './ui/island.js';
 
 const TABS = [['home', 'Home', 'home'], ['wallet', 'Wallet', 'wallet'], ['work', 'Work', 'work'], ['goals', 'Goals', 'goal']];
 const loaders = { wallet: () => import('./screens/wallet.js'), work: () => import('./screens/work.js'), goals: () => import('./screens/goals.js') };
@@ -40,7 +41,7 @@ cloud.onConflict = ({ local, remote, at }) => new Promise(res => {
 
 // ── shell ──
 const bg = el('<div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>'); document.body.prepend(bg);
-document.body.append(el('<div id="toasts" aria-live="polite"></div>'), el('<div id="print"></div>'));
+document.body.append(el('<div id="print"></div>'), el('<div class="topcap" aria-hidden="true"></div>'));
 const nav = el(`<nav class="nav" id="nav" aria-label="Main"><div class="nav-in"><span class="lens"><i></i></span>${TABS.map(([k, label, ic]) => `<button data-t="${k}" aria-label="${label}">${icon(ic)}<span>${label}</span></button>`).join('')}</div></nav>`);
 document.body.appendChild(nav);
 navLens = $('.lens', nav); navBtns = $$('button', nav);
@@ -101,12 +102,7 @@ async function go(name) {
 function celebrate() {
   const fresh = freshUnlocks(); if (!fresh.length) return;
   const x = fresh[fresh.length - 1];
-  const box = el(`<button class="celebrate"><span class="rays"></span><span class="ico">${icon('trophy')}</span><small>NEW AWARD</small><b></b><em></em></button>`);
-  $('b', box).textContent = x.title; $('em', box).textContent = x.desc;
-  document.body.append(box);
-  anim(box, { opacity: [0, 1], transform: ['translate(-50%,-50%) scale(.6)', 'translate(-50%,-50%) scale(1)'] }, { type: spring, stiffness: 260, damping: 18 });
-  const gone = () => box.remove();
-  box.addEventListener('click', gone); setTimeout(gone, 3600);
+  island({ award: true, icon: x.icon, title: x.title, sub: fresh.length > 1 ? `${x.desc} · +${fresh.length - 1} more` : x.desc, end: 'NEW' });
 }
 onChange(() => {
   celebrate();

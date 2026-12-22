@@ -124,7 +124,7 @@ export default function create(ctx) {
     if (r.sStart.value && r.sEnd.value) cur.times[day] = `${r.sStart.value}→${r.sEnd.value}`; else delete cur.times[day];
     const rv = parseNum(r.sRate.value); if (!cur.rate && rv > 0) cur.rate = rv;
     r.sEnd.value = ''; r.sNet.value = ''; fromDirect();
-    commit(); toast(`Day ${day} saved — ${hours}h`);
+    commit(); toast(`Day ${day} saved`, { icon: 'clock', sub: `${hours}h worked`, end: `${fmt(hours * parseNum(curMonth().rate))} ₽` });
   });
   (function restore() {
     const f = state.ui.shift;
