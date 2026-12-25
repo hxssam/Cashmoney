@@ -43,8 +43,9 @@ export function totals() {
   const goalPot = (state.goal && (state.goal.box || state.goal.src !== 'none')) ? goalSavedTotal() : 0;
   const rub = cash + bank + plus;
   const now = rub + fx + goalPot;
-  // money you lent already left cash / bank, and it is still yours: add it back, never subtract it again
-  const proj = now + unpaid + loansOut;
+  // lending already took the money out of cash / bank / extra, so the total is lower until it comes back.
+  // loansOut must not be added or subtracted here: that would count the same loan twice.
+  const proj = now + unpaid;
   const usdRub = parseNum(state.rates.usdRub) || 80.53, usdEgp = parseNum(state.rates.usdEgp) || 56.12;
   const usd = proj / usdRub;
   return { cash, bank, plus, fx, byCur, unpaid, loansOut, goalPot, rub, now, proj, usd, egp: usd * usdEgp, usdRub, usdEgp, month: calcMonthStats(curKey()) };

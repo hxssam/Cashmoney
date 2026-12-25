@@ -438,7 +438,6 @@ button.dream{margin-top:10px;display:grid;grid-template-columns:64px minmax(0,1f
 .ask b{font-size:13px;font-weight:800;line-height:1.4}
 .picker [hidden]{display:none}
 
-.lg[hidden]{display:none}
 /* iPhone with its status bar: Home fits without scrolling */
 @media (max-height:820px){
 #s-home .legend{gap:3px}
