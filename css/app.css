@@ -438,6 +438,19 @@ button.dream{margin-top:10px;display:grid;grid-template-columns:64px minmax(0,1f
 .ask b{font-size:13px;font-weight:800;line-height:1.4}
 .picker [hidden]{display:none}
 
+.lg[hidden]{display:none}
+/* iPhone with its status bar: Home fits without scrolling */
+@media (max-height:820px){
+#s-home .legend{gap:3px}
+#s-home .stats{gap:7px}
+#s-home .stats .tile{padding-top:8px;padding-bottom:8px}
+#s-home .sec{margin-top:8px;margin-bottom:5px}
+#s-home .hero{padding-top:12px;padding-bottom:11px}
+#s-home .ringrow{margin-top:5px}
+#s-home .bars{height:28px}
+#s-home .dream{margin-top:8px}
+}
+
 @media (prefers-reduced-motion:reduce){
   .bg i{animation:none}
   *{transition-duration:.01ms!important}

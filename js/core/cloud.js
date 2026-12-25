@@ -20,6 +20,8 @@ const emit = () => cloud.listeners.forEach(f => { try { f(cloud); } catch (e) {}
 const read = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const write = (k, v) => { try { v === undefined ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
 export const cloudSkipped = () => read(SKIP_KEY) === '1';
+/** this phone has signed in before (and did not sign out) */
+export const cloudKnown = () => read(ACCT_KEY) === '1';
 export const setCloudSkipped = v => write(SKIP_KEY, v ? '1' : undefined);
 
 // ── what is compared / sent: your data, not where you happen to be on screen ──
@@ -184,6 +186,7 @@ export function cloudInit({ force = false } = {}) {
   if (initP) return initP;
   initP = (async () => {
     if (!force && !(await hasStoredAccount())) { cloud.status = 'off'; emit(); initP = null; return; }
+    cloud.status = 'wait'; emit();
     try {
       await loadFirebase();
       if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
@@ -191,13 +194,15 @@ export function cloudInit({ force = false } = {}) {
       firebase.auth().onAuthStateChanged(user => {
         if (user) {
           if (uid !== user.uid) { reset(); uid = user.uid; base = loadBase(uid); cloud.user = user.email; cloud.status = 'on'; write(ACCT_KEY, '1'); startListening(); }
-        } else { reset(); cloud.user = null; cloud.status = 'off'; }
+        } else { reset(); cloud.user = null; cloud.status = 'signedout'; }
         emit();
       });
     } catch (e) { initP = null; cloud.status = 'error'; emit(); }
   })();
   return initP;
 }
+// opened without internet: connect as soon as it is back
+addEventListener('online', () => { if (cloud.status === 'error') cloudInit(); });
 async function sdk() {
   await cloudInit({ force: true });
   if (!window.firebase || !firebase.apps.length) { initP = null; await cloudInit({ force: true }); }

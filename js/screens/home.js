@@ -19,13 +19,14 @@ export default function create(ctx) {
       <div class="sub num" data-r="sub"></div>
       <div class="ringrow">
         <div class="ring"><svg viewBox="0 0 128 128"><circle class="trk" cx="64" cy="64" r="52"/>
-          <circle data-r="r0" cx="64" cy="64" r="52" stroke="#7cf5d2"/><circle data-r="r1" cx="64" cy="64" r="52" stroke="#6bb6ff"/><circle data-r="r3" cx="64" cy="64" r="52" stroke="#ff7fa3"/><circle data-r="r2" cx="64" cy="64" r="52" stroke="#b48cff"/></svg>
+          <circle data-r="r0" cx="64" cy="64" r="52" stroke="#7cf5d2"/><circle data-r="r1" cx="64" cy="64" r="52" stroke="#6bb6ff"/><circle data-r="r3" cx="64" cy="64" r="52" stroke="#ff7fa3"/><circle data-r="r2" cx="64" cy="64" r="52" stroke="#b48cff"/><circle data-r="r4" cx="64" cy="64" r="52" stroke="#ff9a5c"/></svg>
           <div class="mid">Mix</div></div>
         <div class="legend">
           <div class="lg"><i style="background:#7cf5d2"></i><small>Rubles</small><b class="v num" data-r="l0"></b></div>
           <div class="lg"><i style="background:#6bb6ff"></i><small>Foreign cash</small><b class="v num" data-r="l1"></b></div>
           <div class="lg"><i style="background:#ff7fa3"></i><small>Dream box</small><b class="v num" data-r="l3"></b></div>
           <div class="lg"><i style="background:#b48cff"></i><small>Salary due</small><b class="v num" data-r="l2"></b></div>
+          <div class="lg" data-r="lg4" hidden><i style="background:#ff9a5c"></i><small>Lent out</small><b class="v num" data-r="l4"></b></div>
         </div>
       </div>
     </section>
@@ -54,7 +55,7 @@ export default function create(ctx) {
   const r = {}; $$('[data-r]', root).forEach(n => r[n.dataset.r] = n);
   r.eye.innerHTML = icon('eye');
   r.bars.innerHTML = Array.from({ length: 31 }, (_, i) => `<i class="z" style="--i:${i}"></i>`).join('');
-  const circles = [r.r0, r.r1, r.r3, r.r2];
+  const circles = [r.r0, r.r1, r.r3, r.r2, r.r4];
   r.eye.addEventListener('click', ctx.togglePrivacy);
   const drawCloud = () => { r.avatar.dataset.s = cloud.pending ? 'wait' : cloud.status === 'on' ? 'on' : 'off'; };
   drawCloud(); cloud.listeners.add(drawCloud);
@@ -82,10 +83,10 @@ export default function create(ctx) {
     const hid = state.hideBalance;
     if (hid) { r.big.textContent = '••••••'; fit(r.big); } else countTo(r.big, Math.round(t.proj), v => `${fmt(v)} ₽`, () => fit(r.big));
     r.sub.textContent = hid ? ' ' : `≈ $${fmt(t.usd, 0)}  ·  ${fmt(t.egp, 0)} EGP`;
-    setRing(circles, [t.rub, t.fx, t.goalPot, t.unpaid]);
-    r.l0.textContent = R(t.rub); r.l1.textContent = R(t.fx); r.l2.textContent = R(t.unpaid); r.l3.textContent = R(t.goalPot);
+    setRing(circles, [t.rub, t.fx, t.goalPot, t.unpaid, t.loansOut]);
+    r.l0.textContent = R(t.rub); r.l1.textContent = R(t.fx); r.l2.textContent = R(t.unpaid); r.l3.textContent = R(t.goalPot); r.l4.textContent = R(t.loansOut); r.lg4.hidden = !t.loansOut;
     const gs = goalStats();
-    Object.entries({ cash: t.cash, bank: t.bank, plus: t.plus, fx: t.fx, goalPot: gs ? gs.saved : 0, loansOut: t.loansOut }).forEach(([k, v]) => { tv[k].textContent = k === 'loansOut' && v ? '− ' + RS(v) : RS(v); });
+    Object.entries({ cash: t.cash, bank: t.bank, plus: t.plus, fx: t.fx, goalPot: gs ? gs.saved : 0, loansOut: t.loansOut }).forEach(([k, v]) => { tv[k].textContent = RS(v); });
     const key = curKey(), m = state.months[key], st = t.month;
     r.mlabel.textContent = monthLabel(key);
     r.k0.textContent = +st.hours.toFixed(2); r.k1.textContent = st.shifts;

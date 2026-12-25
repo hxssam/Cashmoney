@@ -2,7 +2,7 @@
 import { state, commit, onChange, storageOk, YEARS, freshStart, replaceState, scheduleSave } from './core/store.js';
 import { readMirror, askPersistent } from './core/safety.js';
 import { MONTHS, MK } from './core/data.js';
-import { cloud, cloudInit } from './core/cloud.js';
+import { cloud, cloudInit, cloudKnown } from './core/cloud.js';
 import { icon } from './ui/icons.js';
 import { spring } from '../vendor/motion.js';
 import { $, $$, el, anim, enter, toast, sheet } from './ui/kit.js';
@@ -130,8 +130,8 @@ const start = TABS.some(t => t[0] === state.ui.tab2) ? state.ui.tab2 : 'home';
   // idle work: prefetch the other screens, then cloud + service worker
   const idle = (f, t) => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: t }) : setTimeout(f, 200));
   idle(() => { Object.keys(loaders).forEach(k => ensure(k).catch(() => {})); }, 350);
-  setTimeout(() => idle(() => cloudInit(), 3000), 1800);
-  setTimeout(() => import('./ui/welcome.js').then(m => { m.welcomeIfNeeded(); setTimeout(m.welcomeIfNeeded, 5000); }).catch(() => {}), 5200);
+  setTimeout(() => idle(() => cloudInit(), 3000), cloudKnown() ? 300 : 1800);
+  setTimeout(() => import('./ui/welcome.js').then(m => { m.welcomeIfNeeded(); setTimeout(m.welcomeIfNeeded, 5000); cloud.listeners.add(() => { if (cloud.status === 'signedout' && cloudKnown()) m.welcomeIfNeeded(); }); }).catch(() => {}), 5200);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => placeLens(true));
 })();
 
